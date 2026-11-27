@@ -25,6 +25,13 @@
   --dur-clock-loop: 1140ms; /* 700 advance + 120 hold + 320 return */
   --dur-bar-stagger: 30ms;
 
+  /* Departed / Arrived erase and redraw */
+  --dur-plane-erase: 420ms;
+  --dur-plane-hold: 120ms;
+  --dur-plane-draw: 520ms;
+  --dur-path-offset: 60ms; /* lower path trails the upper */
+  --ease-plane-draw: cubic-bezier(0.45, 0, 0.25, 1);
+
   --badge-glyph: #ffffff;
 
   --on-time-icon: #169a62;

@@ -134,11 +134,13 @@
   }
 }
 
+/* Icon timings are multiplied by --time-scale (1, or 4 with ?slow=1). */
+
 /* On time: check draws itself, 420ms after 80ms. */
 .checkDraw {
   stroke-dasharray: 1 2;
-  animation: draw var(--dur-check) var(--ease-out-expo)
-    calc(var(--stagger, 0ms) + var(--dur-draw-delay)) both;
+  animation: draw calc(var(--dur-check) * var(--time-scale, 1)) var(--ease-out-expo)
+    calc((var(--stagger, 0ms) + var(--dur-draw-delay)) * var(--time-scale, 1)) both;
 }
 
 /* Boarding: the seatback pivots at the seat (9.5, 15). Load brings it from
@@ -149,11 +151,12 @@
 }
 
 .seatUpright {
-  animation: seat-upright var(--dur-move) var(--ease-move) var(--stagger, 0ms) both;
+  animation: seat-upright calc(var(--dur-move) * var(--time-scale, 1)) var(--ease-move)
+    calc(var(--stagger, 0ms) * var(--time-scale, 1)) both;
 }
 
 .seatRecline {
-  animation: seat-recline 160ms var(--ease-move) both;
+  animation: seat-recline calc(160ms * var(--time-scale, 1)) var(--ease-move) both;
 }
 
 @keyframes seat-upright {
@@ -174,9 +177,10 @@
   }
 }
 
-/* Delayed: one loop that returns to rest (hour 0deg, minute 125deg). 0-700ms minute +360deg and hour
-   +30deg, hold 120ms, then 820-1140ms the hour hand returns. The minute hand
-   ends at 485deg, which is the same pose as its 125deg rest. */
+/* Delayed: one loop that returns to rest (hour 0deg, minute 125deg).
+   0-700ms minute +360deg and hour +30deg, hold 120ms, then 820-1140ms the
+   hour hand returns. The minute hand ends at 485deg, the same pose as its
+   125deg rest. */
 .hand {
   transform-box: view-box;
   transform-origin: 12px 12px;
@@ -191,11 +195,13 @@
 }
 
 .hour.handLoop {
-  animation: delayed-hour-loop var(--dur-clock-loop) linear var(--stagger, 0ms) both;
+  animation: delayed-hour-loop calc(var(--dur-clock-loop) * var(--time-scale, 1)) linear
+    calc(var(--stagger, 0ms) * var(--time-scale, 1)) both;
 }
 
 .minute.handLoop {
-  animation: delayed-minute-loop var(--dur-clock-loop) linear var(--stagger, 0ms) both;
+  animation: delayed-minute-loop calc(var(--dur-clock-loop) * var(--time-scale, 1)) linear
+    calc(var(--stagger, 0ms) * var(--time-scale, 1)) both;
 }
 
 /* Stops: 700 / 1140 = 61.4%, 820 / 1140 = 71.93%. The ease is set per
@@ -232,23 +238,33 @@
   }
 }
 
-/* Departed / Arrived: both edges draw tail to nose and hold. On replay the
-   stroke first erases tail to nose (negative offset: the tail disappears
-   first), then redraws tail to nose. */
+/* Departed / Arrived: the line travels through the plane, tail to nose.
+   Replay: erase 420ms (negative offset, so the tail disappears first), hold
+   empty 120ms, redraw 520ms. Load: the same 520ms draw after 80ms. The lower
+   path (belly + wing, --i: 1) runs 60ms behind the upper in every phase, so
+   two lines race to the nose. */
 .planeDraw {
   stroke-dasharray: 1 2;
-  animation: draw var(--dur-draw) var(--ease-out-expo)
-    calc(var(--stagger, 0ms) + var(--dur-draw-delay)) both;
+  animation: draw calc(var(--dur-plane-draw) * var(--time-scale, 1)) var(--ease-plane-draw)
+    calc(
+      (var(--stagger, 0ms) + var(--dur-draw-delay) + var(--i) * var(--dur-path-offset)) *
+        var(--time-scale, 1)
+    )
+    both;
 }
 
+/* Starts when the lower path finishes erasing; the upper waits out the hold. */
 .planeRedraw {
   stroke-dasharray: 1 2;
-  animation: draw var(--dur-draw) var(--ease-out-expo) both;
+  animation: draw calc(var(--dur-plane-draw) * var(--time-scale, 1)) var(--ease-plane-draw)
+    calc((var(--dur-plane-hold) + var(--i) * var(--dur-path-offset)) * var(--time-scale, 1))
+    both;
 }
 
 .planeErase {
   stroke-dasharray: 1 2;
-  animation: plane-erase var(--dur-move) var(--ease-move) both;
+  animation: plane-erase calc(var(--dur-plane-erase) * var(--time-scale, 1)) var(--ease-move)
+    calc(var(--i) * var(--dur-path-offset) * var(--time-scale, 1)) both;
 }
 
 @keyframes plane-erase {

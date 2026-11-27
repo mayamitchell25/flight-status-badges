@@ -17,6 +17,13 @@ const STATUS_CLASS: Record<FlightStatus, string> = {
 
 const STAGGER_MS = 80;
 
+/** ?slow=1 multiplies every icon duration and delay by 4, for tuning. */
+const TIME_SCALE =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("slow") === "1"
+    ? 4
+    : 1;
+
 function prefersReducedMotion(el: Element | null) {
   if (!el) return false;
   return (
@@ -57,7 +64,8 @@ export function StatusBadge({
   useEffect(() => {
     const icon = getStatusConfig(shown).icon;
     const mode = play.mode === "replay" ? "replay" : "enter";
-    busyUntil.current = performance.now() + stagger + PLAY_DURATION[icon][mode];
+    busyUntil.current =
+      performance.now() + (stagger + PLAY_DURATION[icon][mode]) * TIME_SCALE;
   }, [play, shown, stagger]);
 
   const replay = () => {
@@ -134,7 +142,7 @@ export function StatusBadge({
       aria-live="polite"
       aria-label={ariaLabel}
       className={[styles.badge, STATUS_CLASS[shown], className].filter(Boolean).join(" ")}
-      style={{ "--stagger": `${stagger}ms` } as CSSProperties}
+      style={{ "--stagger": `${stagger}ms`, "--time-scale": TIME_SCALE } as CSSProperties}
       onMouseEnter={replay}
       onTransitionEnd={onTransitionEnd}
     >

@@ -138,10 +138,17 @@ function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } })
 
   return (
     <Svg>
-      <path key={`u${key}`} className={cls} pathLength={1} d={d.upper} />
+      <path
+        key={`u${key}`}
+        className={cls}
+        style={{ "--i": 0 } as CSSProperties}
+        pathLength={1}
+        d={d.upper}
+      />
       <path
         key={`l${key}`}
         className={cls}
+        style={{ "--i": 1 } as CSSProperties}
         pathLength={1}
         d={d.lower}
         onAnimationEnd={erasing ? finishFirstStep : undefined}
@@ -166,6 +173,8 @@ export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> =
   check: { enter: 500, replay: 500 },
   seat: { enter: 240, replay: 400 },
   clock: { enter: 1140, replay: 1140 },
-  "plane-outline-up": { enter: 360, replay: 520 },
-  "plane-outline-down": { enter: 360, replay: 520 },
+  // enter: 80 delay + 60 offset + 520 draw. replay: 420 erase + 60 offset,
+  // then 120 hold + 60 offset + 520 draw.
+  "plane-outline-up": { enter: 660, replay: 1180 },
+  "plane-outline-down": { enter: 660, replay: 1180 },
 };
