@@ -54,12 +54,12 @@ export function Check({ play }: IconProps) {
   );
 }
 
-// Boarding: one ticket with a semicircle notch on the left short side, a
-// dashed perforation, and three barcode bars on the stub (right) side.
-// Only the bars animate.
+// Boarding: one ticket with semicircle notches in the top and bottom edges
+// at the perforation (x 14.5), and three horizontal barcode lines in the
+// right stub. Only the barcode lines animate.
 const TICKET =
-  "M5.5 6.5 H18.5 A2 2 0 0 1 20.5 8.5 V15.5 A2 2 0 0 1 18.5 17.5 H5.5 A2 2 0 0 1 3.5 15.5 V14 A2 2 0 0 0 3.5 10 V8.5 A2 2 0 0 1 5.5 6.5 Z";
-const BAR_X = [12, 14.75, 17.75];
+  "M5.5 7 H13.25 A1.25 1.25 0 0 0 15.75 7 H18.5 A1.5 1.5 0 0 1 20 8.5 V15.5 A1.5 1.5 0 0 1 18.5 17 H15.75 A1.25 1.25 0 0 0 13.25 17 H5.5 A1.5 1.5 0 0 1 4 15.5 V8.5 A1.5 1.5 0 0 1 5.5 7 Z";
+const BAR_Y = [10, 12, 14];
 
 export function BoardingPass({ play }: IconProps) {
   const { inFirstStep: wiping, finishFirstStep } = useTwoStep(play);
@@ -69,15 +69,15 @@ export function BoardingPass({ play }: IconProps) {
   return (
     <Svg>
       <path d={TICKET} />
-      <path className={styles.perforation} d="M9 8.75 V15.25" />
-      {BAR_X.map((x, i) => (
+      <path className={styles.perforation} d="M14.5 9 V15" />
+      {BAR_Y.map((y, i) => (
         <path
-          key={`${x}-${play.n}-${wiping ? "wipe" : "draw"}`}
+          key={`${y}-${play.n}-${wiping ? "wipe" : "draw"}`}
           className={barClass}
           style={{ "--i": i } as CSSProperties}
           pathLength={1}
-          d={`M${x} 9.5 V14.5`}
-          onAnimationEnd={wiping && i === BAR_X.length - 1 ? finishFirstStep : undefined}
+          d={`M16.25 ${y} H18.25`}
+          onAnimationEnd={wiping && i === BAR_Y.length - 1 ? finishFirstStep : undefined}
         />
       ))}
     </Svg>
@@ -108,12 +108,12 @@ export function Clock({ play }: IconProps) {
       <path
         key={`h${play.n}`}
         className={`${styles.hand} ${styles.hour} ${animate ? styles.handAdvance : ""}`}
-        d="M12 12 V9"
+        d="M12 12 V9.5"
       />
       <path
         key={`m${play.n}`}
         className={`${styles.hand} ${styles.minute} ${animate ? styles.handAdvance : ""}`}
-        d="M12 12 V7.5"
+        d="M12 12 V8.25"
       />
     </Svg>
   );
@@ -121,18 +121,19 @@ export function Clock({ play }: IconProps) {
 
 // Departed / Arrived: side-view outline plane as two open paths that both
 // start at the tail and meet at the nose: upper = tail fin + spine, lower =
-// belly + wing. Poses are baked into the path data (no CSS rotation).
+// belly + wing. Poses are baked into the path data (no CSS rotation),
+// scaled to 90% around (12, 12) to match the check's visual weight.
 const PLANE_UP = {
   upper:
-    "M6.47 13.75 L4.76 9.91 L6.11 9.31 L9.43 10.59 L15.96 7.68 C17.49 7 18.76 7.26 19.13 8.11",
+    "M7.02 13.57 L5.48 10.12 L6.7 9.58 L9.69 10.73 L15.56 8.11 C16.94 7.5 18.08 7.73 18.42 8.5",
   lower:
-    "M6.47 13.75 Q7.15 15.28 8.69 14.6 L11.76 13.23 L11.7 16.71 L13.42 15.94 L14.64 11.95 L17.32 10.75 C18.86 10.07 19.51 8.95 19.13 8.11",
+    "M7.02 13.57 Q7.63 14.95 9.02 14.34 L11.78 13.11 L11.73 16.24 L13.28 15.55 L14.38 11.96 L16.79 10.88 C18.17 10.26 18.76 9.25 18.42 8.5",
 };
 const PLANE_DOWN = {
   upper:
-    "M5.72 10.6 L7.43 6.76 L8.77 7.36 L10.05 10.69 L16.57 13.59 C18.11 14.28 18.76 15.4 18.38 16.24",
+    "M6.35 10.74 L7.89 7.28 L9.09 7.82 L10.25 10.82 L16.11 13.43 C17.5 14.05 18.08 15.06 17.74 15.82",
   lower:
-    "M5.72 10.6 Q5.04 12.14 6.57 12.82 L9.64 14.19 L7.02 16.47 L8.75 17.24 L12.52 15.47 L15.21 16.66 C16.74 17.35 18.01 17.08 18.38 16.24",
+    "M6.35 10.74 Q5.74 12.13 7.11 12.74 L9.88 13.97 L7.52 16.02 L9.07 16.72 L12.47 15.12 L14.89 16.19 C16.27 16.82 17.41 16.57 17.74 15.82",
 };
 
 function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } }) {
