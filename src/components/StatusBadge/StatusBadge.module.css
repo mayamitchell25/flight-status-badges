@@ -8,6 +8,7 @@
   padding: var(--badge-icon-inset) var(--badge-pad-right) var(--badge-icon-inset)
     var(--badge-icon-inset);
   gap: var(--badge-gap);
+  overflow: hidden; /* clips the label while the width morphs */
   border-radius: var(--badge-radius);
   background-color: var(--track);
   color: var(--text);
@@ -18,6 +19,10 @@
   line-height: 1;
   white-space: nowrap;
   vertical-align: middle;
+  transition:
+    width var(--dur-move) var(--ease-move),
+    background-color var(--dur-move) var(--ease-fade),
+    color var(--dur-move) var(--ease-fade);
 }
 
 .badge:focus-visible {
@@ -58,9 +63,13 @@
   height: var(--badge-icon-size);
   border-radius: 50%;
   background-color: var(--icon);
+  transition: background-color var(--dur-move) var(--ease-fade);
 }
 
+/* Outgoing and incoming share one cell. The outgoing label is taken out of
+   flow so only the incoming label sets the target width. */
 .label {
+  position: relative;
   display: grid;
   align-items: center;
 }
@@ -70,7 +79,39 @@
   grid-area: 1 / 1;
 }
 
-/* Glyphs */
+.exitLabel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Status-change crossfade */
+
+.enter {
+  animation: layer-in var(--dur-fade) var(--ease-fade) both;
+}
+
+.exit {
+  animation: layer-out var(--dur-fade) var(--ease-fade) both;
+}
+
+@keyframes layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes layer-out {
+  to {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* Glyphs: at rest every stroke is fully drawn. Animation classes add the
+   dash so reduced motion falls back to the drawn state. */
 
 .glyph {
   display: block;
@@ -88,7 +129,143 @@
   stroke-dasharray: 0.25 2.75;
 }
 
+/* Hidden is 1.01, not 1: with round caps, a dash ending exactly on a path
+   end still paints a cap dot. The long gap (2) keeps the next dash away. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1.01;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* On time: check draws itself, 280ms after 80ms. */
+.checkDraw {
+  stroke-dasharray: 1 2;
+  animation: draw var(--dur-draw) var(--ease-out-expo)
+    calc(var(--stagger, 0ms) + var(--dur-draw-delay)) both;
+}
+
+/* Boarding: bars draw in 30ms apart. On replay they first wipe top to
+   bottom (hide from the start of each path), then redraw. */
+.barDraw {
+  stroke-dasharray: 1 2;
+  animation: draw var(--dur-move) var(--ease-out-expo)
+    calc(var(--stagger, 0ms) + var(--i) * var(--dur-bar-stagger)) both;
+}
+
+.barWipe {
+  stroke-dasharray: 1 2;
+  animation: bar-wipe var(--dur-move) var(--ease-move) both;
+}
+
+@keyframes bar-wipe {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1.01;
+  }
+}
+
+/* Delayed: one 700ms motion. Minute +360deg, hour +30deg. */
 .hand {
   transform-box: view-box;
   transform-origin: 12px 12px;
+}
+
+.hour {
+  transform: rotate(var(--hour-to, 11deg));
+}
+
+.minute {
+  transform: rotate(var(--minute-to, 132deg));
+}
+
+.hour.handAdvance {
+  animation: delayed-hour var(--dur-clock) var(--ease-move) var(--stagger, 0ms) both;
+}
+
+.minute.handAdvance {
+  animation: delayed-minute var(--dur-clock) var(--ease-move) var(--stagger, 0ms) both;
+}
+
+@keyframes delayed-hour {
+  from {
+    transform: rotate(var(--hour-from));
+  }
+  to {
+    transform: rotate(var(--hour-to));
+  }
+}
+
+@keyframes delayed-minute {
+  from {
+    transform: rotate(var(--minute-from));
+  }
+  to {
+    transform: rotate(var(--minute-to));
+  }
+}
+
+/* Departed / Arrived: both edges draw tail to nose and hold. On replay,
+   erase first, then redraw. */
+.planeDraw {
+  stroke-dasharray: 1 2;
+  animation: draw var(--dur-draw) var(--ease-out-expo)
+    calc(var(--stagger, 0ms) + var(--dur-draw-delay)) both;
+}
+
+.planeRedraw {
+  stroke-dasharray: 1 2;
+  animation: draw var(--dur-draw) var(--ease-out-expo) both;
+}
+
+.planeErase {
+  stroke-dasharray: 1 2;
+  animation: plane-erase var(--dur-move) var(--ease-move) both;
+}
+
+@keyframes plane-erase {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1.01;
+  }
+}
+
+/* Reduced motion: static end states. Checks, bars and planes fully drawn,
+   the clock frozen at 12:22, status changes swap instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .badge * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .exit {
+    display: none;
+  }
+  .hour {
+    transform: rotate(11deg) !important;
+  }
+  .minute {
+    transform: rotate(132deg) !important;
+  }
+}
+
+:global([data-reduced="true"]) .badge,
+:global([data-reduced="true"]) .badge * {
+  animation: none !important;
+  transition: none !important;
+}
+:global([data-reduced="true"]) .exit {
+  display: none;
+}
+:global([data-reduced="true"]) .hour {
+  transform: rotate(11deg) !important;
+}
+:global([data-reduced="true"]) .minute {
+  transform: rotate(132deg) !important;
 }

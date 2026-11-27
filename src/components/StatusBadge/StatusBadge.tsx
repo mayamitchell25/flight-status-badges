@@ -1,6 +1,9 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AnimationEvent, CSSProperties, TransitionEvent } from "react";
 import type { FlightStatus, StatusBadgeProps } from "./config";
 import { getStatusConfig } from "./config";
-import { ICONS } from "./icons";
+import { ICONS, PLAY_DURATION } from "./icons";
+import type { Play } from "./icons";
 import styles from "./StatusBadge.module.css";
 import "./tokens.css";
 
@@ -12,26 +15,153 @@ const STATUS_CLASS: Record<FlightStatus, string> = {
   arrived: styles.arrived,
 };
 
+const STAGGER_MS = 80;
+
+function prefersReducedMotion(el: Element | null) {
+  if (!el) return false;
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    el.closest('[data-reduced="true"]') !== null
+  );
+}
+
 export function StatusBadge({
   status,
+  staggerIndex = 0,
   className,
   "aria-label": ariaLabel,
 }: StatusBadgeProps) {
-  const config = getStatusConfig(status);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  // The status currently shown, and the one fading out during a morph.
+  const [shown, setShown] = useState(status);
+  const [outgoing, setOutgoing] = useState<FlightStatus | null>(null);
+  const [play, setPlay] = useState<Play>({ n: 1, mode: "enter" });
+  // The load stagger applies to the first play only.
+  const [staggered, setStaggered] = useState(true);
+  const stagger = staggered ? staggerIndex * STAGGER_MS : 0;
+
+  // A new status: keep the old one for the crossfade and play the incoming
+  // signature once. Derived during render so the new content and the
+  // outgoing layer land in the same commit.
+  if (status !== shown) {
+    setOutgoing(shown);
+    setShown(status);
+    setPlay((p) => ({ n: p.n + 1, mode: "enter" }));
+    setStaggered(false);
+  }
+
+  // When the current play finishes; hover is ignored until then so a
+  // replay never cuts into a running signature.
+  const busyUntil = useRef(0);
+  useEffect(() => {
+    const icon = getStatusConfig(shown).icon;
+    const mode = play.mode === "replay" ? "replay" : "enter";
+    busyUntil.current = performance.now() + stagger + PLAY_DURATION[icon][mode];
+  }, [play, shown, stagger]);
+
+  const replay = () => {
+    if (prefersReducedMotion(ref.current)) return;
+    if (performance.now() < busyUntil.current) return;
+    setStaggered(false);
+    setPlay((p) => ({ n: p.n + 1, mode: "replay" }));
+  };
+
+  // Width morph. width: auto can't transition, so measure: start from the
+  // previous width, find the new natural width, then animate between pixels.
+  const lastWidth = useRef(0);
+  const prevShown = useRef(shown);
+  const frame = useRef(0);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || prevShown.current === shown) return; // first mount: no morph
+    prevShown.current = shown;
+    cancelAnimationFrame(frame.current);
+
+    if (prefersReducedMotion(el)) {
+      el.style.width = "";
+      return;
+    }
+
+    // Mid-morph, the inline width is live: start from where it is now.
+    const from = el.style.width ? el.getBoundingClientRect().width : lastWidth.current;
+    el.style.width = "";
+    const to = el.getBoundingClientRect().width;
+    if (!from || Math.abs(from - to) < 0.5) return;
+
+    el.style.width = `${from}px`;
+    void el.offsetWidth; // commit the start width before retargeting
+    frame.current = requestAnimationFrame(() => {
+      el.style.width = `${to}px`;
+    });
+  }, [shown]);
+
+  // Keep the resting width current (fonts loading, etc.).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      lastWidth.current = el.getBoundingClientRect().width;
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame.current);
+    };
+  }, []);
+
+  const onTransitionEnd = (e: TransitionEvent<HTMLSpanElement>) => {
+    if (e.target === e.currentTarget && e.propertyName === "width") {
+      e.currentTarget.style.width = ""; // hug content again
+    }
+  };
+
+  const onExitEnd = (e: AnimationEvent<HTMLSpanElement>) => {
+    if (e.target === e.currentTarget) setOutgoing(null);
+  };
+
+  const config = getStatusConfig(shown);
   const Icon = ICONS[config.icon];
+  const out = outgoing ? getStatusConfig(outgoing) : null;
+  const OutIcon = out ? ICONS[out.icon] : null;
+  const enterClass = out ? styles.enter : undefined;
 
   return (
     <span
+      ref={ref}
       role="status"
       aria-live="polite"
       aria-label={ariaLabel}
-      className={[styles.badge, STATUS_CLASS[status], className].filter(Boolean).join(" ")}
+      className={[styles.badge, STATUS_CLASS[shown], className].filter(Boolean).join(" ")}
+      style={{ "--stagger": `${stagger}ms` } as CSSProperties}
+      onMouseEnter={replay}
+      onTransitionEnd={onTransitionEnd}
     >
       <span className={styles.iconCircle}>
-        <Icon />
+        {out && OutIcon && (
+          <span key={`out-${out.status}`} className={styles.exit}>
+            <OutIcon play={{ n: 0, mode: "still" }} />
+          </span>
+        )}
+        <span key={shown} className={enterClass}>
+          <Icon play={play} />
+        </span>
       </span>
       <span className={styles.label}>
-        <span>{config.label}</span>
+        {out && (
+          <span
+            key={`out-${out.status}`}
+            className={`${styles.exit} ${styles.exitLabel}`}
+            aria-hidden="true"
+            onAnimationEnd={onExitEnd}
+          >
+            {out.label}
+          </span>
+        )}
+        <span key={shown} className={enterClass}>
+          {config.label}
+        </span>
       </span>
     </span>
   );

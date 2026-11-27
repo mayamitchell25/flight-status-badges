@@ -1,6 +1,7 @@
 .page {
   min-height: 100vh;
   background: #f4f5f7;
+  font-family: var(--badge-font);
 }
 
 .stage {
@@ -14,4 +15,56 @@
   display: flex;
   align-items: center;
   gap: var(--badge-cluster-gap);
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding: 80px 24px 120px;
+}
+
+.playground {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.control {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #dcdfe4;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #4a4f57;
+  font: 500 13px/1 var(--badge-font);
+  cursor: pointer;
+}
+
+.control[aria-pressed="true"] {
+  border-color: #4a4f57;
+  color: #1c1f24;
+}
+
+.control:focus-visible {
+  outline: 2px solid #8a9099;
+  outline-offset: 2px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #4a4f57;
+  font: 500 13px/1 var(--badge-font);
+  cursor: pointer;
 }
