@@ -130,7 +130,11 @@ const PLANE_DOWN = {
     "M6.35 10.74 Q5.74 12.13 7.11 12.74 L9.88 13.97 L7.52 16.02 L9.07 16.72 L12.47 15.12 L14.89 16.19 C16.27 16.82 17.41 16.57 17.74 15.82",
 };
 
-function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } }) {
+function Plane({
+  d,
+  play,
+  offset,
+}: IconProps & { d: { upper: string; lower: string }; offset?: string }) {
   const { inFirstStep: erasing, finishFirstStep } = useTwoStep(play);
   const cls =
     play.mode === "still"
@@ -142,8 +146,8 @@ function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } })
           : styles.planeDraw;
   const key = `${play.n}-${erasing ? "erase" : "draw"}`;
 
-  return (
-    <Svg>
+  const paths = (
+    <>
       <path
         key={`u${key}`}
         className={cls}
@@ -157,12 +161,17 @@ function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } })
         d={d.lower}
         onAnimationEnd={erasing ? finishFirstStep : undefined}
       />
-    </Svg>
+    </>
   );
+
+  return <Svg>{offset ? <g transform={offset}>{paths}</g> : paths}</Svg>;
 }
 
 export const PlaneUp = ({ play }: IconProps) => <Plane d={PLANE_UP} play={play} />;
-export const PlaneDown = ({ play }: IconProps) => <Plane d={PLANE_DOWN} play={play} />;
+// Arrived is nudged for optical centering in its circle.
+export const PlaneDown = ({ play }: IconProps) => (
+  <Plane d={PLANE_DOWN} play={play} offset="translate(0.4 -0.5)" />
+);
 
 export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
   check: Check,
