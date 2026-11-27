@@ -67,7 +67,13 @@ const SEAT_BACK = "M14 11.5 H8.76 L7.75 6.75 L9.5 15";
 export function Seat({ play }: IconProps) {
   const { inFirstStep: reclining, finishFirstStep } = useTwoStep(play);
   const cls =
-    play.mode === "still" ? undefined : reclining ? styles.seatRecline : styles.seatUpright;
+    play.mode === "still"
+      ? undefined
+      : reclining
+        ? styles.seatRecline
+        : play.mode === "replay"
+          ? styles.seatUprightReplay
+          : styles.seatUpright;
 
   return (
     <Svg>
@@ -141,14 +147,12 @@ function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } })
       <path
         key={`u${key}`}
         className={cls}
-        style={{ "--i": 0 } as CSSProperties}
         pathLength={1}
         d={d.upper}
       />
       <path
         key={`l${key}`}
         className={cls}
-        style={{ "--i": 1 } as CSSProperties}
         pathLength={1}
         d={d.lower}
         onAnimationEnd={erasing ? finishFirstStep : undefined}
@@ -170,11 +174,10 @@ export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
 
 /** How long one play runs, in ms, before any load stagger. */
 export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> = {
-  check: { enter: 500, replay: 500 },
-  seat: { enter: 240, replay: 400 },
+  check: { enter: 580, replay: 580 },
+  seat: { enter: 240, replay: 460 },
   clock: { enter: 1140, replay: 1140 },
-  // enter: 80 delay + 60 offset + 520 draw. replay: 420 erase + 60 offset,
-  // then 120 hold + 60 offset + 520 draw.
-  "plane-outline-up": { enter: 660, replay: 1180 },
-  "plane-outline-down": { enter: 660, replay: 1180 },
+  // enter: 80 delay + 520 draw. replay: 420 erase, 120 hold, 520 draw.
+  "plane-outline-up": { enter: 600, replay: 1060 },
+  "plane-outline-down": { enter: 600, replay: 1060 },
 };

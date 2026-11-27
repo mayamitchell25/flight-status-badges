@@ -136,15 +136,16 @@
 
 /* Icon timings are multiplied by --time-scale (1, or 4 with ?slow=1). */
 
-/* On time: check draws itself, 420ms after 80ms. */
+/* On time: check draws itself, 420ms after 160ms. */
 .checkDraw {
   stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-check) * var(--time-scale, 1)) var(--ease-out-expo)
-    calc((var(--stagger, 0ms) + var(--dur-draw-delay)) * var(--time-scale, 1)) both;
+    calc((var(--stagger, 0ms) + var(--dur-check-delay)) * var(--time-scale, 1)) both;
 }
 
 /* Boarding: the seatback pivots at the seat (9.5, 15). Load brings it from
-   reclined to upright; hover reclines it, then brings it back. */
+   reclined to upright; hover reclines it (160ms), holds 60ms at full
+   recline, then brings it back (240ms). */
 .seatback {
   transform-box: view-box;
   transform-origin: 9.5px 15px;
@@ -153,6 +154,11 @@
 .seatUpright {
   animation: seat-upright calc(var(--dur-move) * var(--time-scale, 1)) var(--ease-move)
     calc(var(--stagger, 0ms) * var(--time-scale, 1)) both;
+}
+
+.seatUprightReplay {
+  animation: seat-upright calc(var(--dur-move) * var(--time-scale, 1)) var(--ease-move)
+    calc(var(--dur-seat-hold) * var(--time-scale, 1)) both;
 }
 
 .seatRecline {
@@ -240,31 +246,25 @@
 
 /* Departed / Arrived: the line travels through the plane, tail to nose.
    Replay: erase 420ms (negative offset, so the tail disappears first), hold
-   empty 120ms, redraw 520ms. Load: the same 520ms draw after 80ms. The lower
-   path (belly + wing, --i: 1) runs 60ms behind the upper in every phase, so
-   two lines race to the nose. */
+   empty 120ms, redraw 520ms. Load: the same 520ms draw after 80ms. Both
+   paths start and end together, so they meet at the nose at the same moment. */
 .planeDraw {
   stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-plane-draw) * var(--time-scale, 1)) var(--ease-plane-draw)
-    calc(
-      (var(--stagger, 0ms) + var(--dur-draw-delay) + var(--i) * var(--dur-path-offset)) *
-        var(--time-scale, 1)
-    )
-    both;
+    calc((var(--stagger, 0ms) + var(--dur-draw-delay)) * var(--time-scale, 1)) both;
 }
 
-/* Starts when the lower path finishes erasing; the upper waits out the hold. */
+/* Starts when the erase finishes; both paths wait out the hold. */
 .planeRedraw {
   stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-plane-draw) * var(--time-scale, 1)) var(--ease-plane-draw)
-    calc((var(--dur-plane-hold) + var(--i) * var(--dur-path-offset)) * var(--time-scale, 1))
-    both;
+    calc(var(--dur-plane-hold) * var(--time-scale, 1)) both;
 }
 
 .planeErase {
   stroke-dasharray: 1 2;
   animation: plane-erase calc(var(--dur-plane-erase) * var(--time-scale, 1)) var(--ease-move)
-    calc(var(--i) * var(--dur-path-offset) * var(--time-scale, 1)) both;
+    both;
 }
 
 @keyframes plane-erase {

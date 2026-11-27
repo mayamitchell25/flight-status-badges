@@ -20,6 +20,8 @@
   --dur-move: 240ms;
   --dur-draw: 280ms;
   --dur-check: 420ms;
+  --dur-check-delay: 160ms;
+  --dur-seat-hold: 60ms; /* seat holds at full recline on hover */
   --dur-draw-delay: 80ms;
   --dur-clock: 700ms;
   --dur-clock-loop: 1140ms; /* 700 advance + 120 hold + 320 return */
@@ -29,7 +31,6 @@
   --dur-plane-erase: 420ms;
   --dur-plane-hold: 120ms;
   --dur-plane-draw: 520ms;
-  --dur-path-offset: 60ms; /* lower path trails the upper */
   --ease-plane-draw: cubic-bezier(0.45, 0, 0.25, 1);
 
   --badge-glyph: #ffffff;
