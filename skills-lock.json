@@ -1,0 +1,250 @@
+{
+  "version": 2,
+  "skills": {
+    "alignment": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/alignment/SKILL.md",
+      "computedHash": "41bb135ea844ad9074003e140758b57912ce146ccd21eabf27159f6f72d3b798"
+    },
+    "animate": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/animate/SKILL.md",
+      "computedHash": "f30d5238500d736f77816593dd45ad0a701878a72e963a53e07a04460a1eaf12"
+    },
+    "audit": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/audit/SKILL.md",
+      "computedHash": "f13f273da41e60da0811cf2d5eee0b414dfc783ef45d2c5fd5684d8fd77f67ef"
+    },
+    "avatar": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/avatar/SKILL.md",
+      "computedHash": "b232792b477678c354345d1ecc78d6cddc7e86715899078e409318c53d8c5132"
+    },
+    "bots": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/bots/SKILL.md",
+      "computedHash": "eb2da373d3c68480b8d508608d1fea3d82dbfb48fc686db1add62a70ad07ed69"
+    },
+    "color": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/color/SKILL.md",
+      "computedHash": "4a3ba6b7626e93a1b7c9773fe932e984add5e673740c3431ea3b1c8c2ac268e1"
+    },
+    "copy": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/copy/SKILL.md",
+      "computedHash": "a8359405228308aca3a0f92858f9848d43e8970c704740b6501505f325047a20"
+    },
+    "deconstruct": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/deconstruct/SKILL.md",
+      "computedHash": "a9e221b9aa6da478b2da5a1abff013256de0264e151e8993e393af470dad53a9"
+    },
+    "defaults": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/defaults/SKILL.md",
+      "computedHash": "f0e0c182b85f873a18d47684702b5cf5943064d6eb06200ccb44ee5408e654bb"
+    },
+    "forms": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/forms/SKILL.md",
+      "computedHash": "85d73c0c4e571fb405ab74f898ecd4b4aa0b5bcd392ac83c89641804b3d9430a"
+    },
+    "frames": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/frames/SKILL.md",
+      "computedHash": "97441c358ae59463703d48ee83e21aadaf38279edde2271201ad8a25900eea50"
+    },
+    "gather": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/gather/SKILL.md",
+      "computedHash": "5f2d1391bf043c495dbaec12b74b10574fc6be5b61506ef89fc2216d5758d53d"
+    },
+    "icons": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/icons/SKILL.md",
+      "computedHash": "5e941993a80f4cfaaf88c940141f01fe8b59203c91262d4eb2dd1a2cff58fe3c"
+    },
+    "iconset": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/iconset/SKILL.md",
+      "computedHash": "bc92aa767257d50260dd274ec7cb941b95ff3c49fe0afdb7b24553bac591fdb4"
+    },
+    "invariants": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/invariants/SKILL.md",
+      "computedHash": "da8d9056c549c3c47b5486d1411d427f895ef1dc83b15b579598e55d81da44e1"
+    },
+    "keyboard": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/keyboard/SKILL.md",
+      "computedHash": "92e99ba1c5ccefada2930fa32e6d4d35331c99c55192a0c73ae6259a5274114b"
+    },
+    "lab": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/lab/SKILL.md",
+      "computedHash": "6d0925cc7018a7ef8f58d45a6953d6497af0f54ed70e3b15cb921bde5c95fee5"
+    },
+    "match": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/match/SKILL.md",
+      "computedHash": "d43a8768588e1b87ab1d340fa6810918f0f4c7ce900eaef50b21e04bc8f079aa"
+    },
+    "motion": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/motion/SKILL.md",
+      "computedHash": "e9fa8f09d6de8e83198db6c3989e6a35f475f9c928adeccebee5717510c76be2"
+    },
+    "overlays": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/overlays/SKILL.md",
+      "computedHash": "72b4b3af712989fb82697664b3db54881e6828aec369076d82087872fd784dec"
+    },
+    "prose": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/prose/SKILL.md",
+      "computedHash": "ea587b8b8e19ce1ce1df92d9a8ad2317cb0565c64bb53043cdd81a8c9f9015fc"
+    },
+    "prototype": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/prototype/SKILL.md",
+      "computedHash": "92224850a94c8ca6ae8f088fedf392f4153c8533e24b8c0fd0935a354574599a"
+    },
+    "restraint": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/restraint/SKILL.md",
+      "computedHash": "ea525ae410ba9621419a3bad4e1250a564cc59319f486d8f3b59eed8fcacf0ef"
+    },
+    "reuse": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/reuse/SKILL.md",
+      "computedHash": "1551c81d465154f7b1e3f4c4e4bc959d5cf8b96d49ed8eb78d2c21261f7fdb5b"
+    },
+    "rule": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/rule/SKILL.md",
+      "computedHash": "2f4772231aeda474f5d2e0f737007a49d477150e160692e258556adf6a689c9a"
+    },
+    "scope": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/scope/SKILL.md",
+      "computedHash": "c6dcf09f07673b093b8a8a458c55f3de93a0ac8a8033adfcb33a5be1638b0675"
+    },
+    "ship": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/ship/SKILL.md",
+      "computedHash": "a9e9b90c9f71496fc44feeb96b72a810505e92824638e2945c075ffcd7bdb6ef"
+    },
+    "sketchbook": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/sketchbook/SKILL.md",
+      "computedHash": "6fac19a687c9c05c401e6bc64464263e4bfed49f61131845b9edd35071d47423"
+    },
+    "stageshow": {
+      "source": "benjitaylor/skills",
+      "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
+      "sourceType": "github",
+      "skillPath": "stageshow/SKILL.md",
+      "computedHash": "faaf72b41c206b98da5788093eb07fcdceb80dee90b5dc6dd921048196279474"
+    },
+    "states": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/states/SKILL.md",
+      "computedHash": "2f9ab1a21483590f634be904faa3d7ee527cff00eadcb7ac515154c650d7d7ad"
+    },
+    "stress": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/stress/SKILL.md",
+      "computedHash": "700ae1730ac9fa2552963cf59b98b55c7e4a57e3fcb99b68a28e6d009c6db19e"
+    },
+    "userinterface-wiki": {
+      "source": "raphaelsalaja/userinterface-wiki",
+      "commit": "256a954080c8bcf1b1ceb1e2a4079d1f24cf593a",
+      "sourceType": "github",
+      "skillPath": "skills/SKILL.md",
+      "computedHash": "b0101af16d186e0775415bf1d95800f3622630c090ba11d383dc9fdb4be06695"
+    },
+    "verify": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/verify/SKILL.md",
+      "computedHash": "2d8a2423ad27cf6e16698eafd578457bc6d65cebd70f14a3d796d17b48d9493b"
+    },
+    "viewports": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/viewports/SKILL.md",
+      "computedHash": "738ec288ff70cb9ec22bd48f8aeb531cc749b8b12fc4721b61f435c8a932feb5"
+    },
+    "vitals": {
+      "source": "raphaelsalaja/skills",
+      "commit": "aa9f452b1de4c8fb22168a73c8024787200d94d7",
+      "sourceType": "github",
+      "skillPath": "skills/vitals/SKILL.md",
+      "computedHash": "d69a5f07c73d599b76f027b4a0ac7c43c337a470eac2dff4a7655e4927d36ec4"
+    }
+  }
+}
