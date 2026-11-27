@@ -55,7 +55,7 @@ export function Check({ play }: IconProps) {
 }
 
 // Boarding: side-view seat. Cushion, armrest, post and foot stay still; only
-// the seatback (with its headrest curl) moves, pivoting at (9.5, 15.5).
+// the seatback (a straight lean) moves, pivoting at (9.5, 15.5).
 // Upright is the drawn pose at 0deg, reclined is -12deg.
 // Load: reclined -> upright. Hover: recline, then back to upright.
 export function Seat({ play }: IconProps) {
@@ -65,14 +65,14 @@ export function Seat({ play }: IconProps) {
 
   return (
     <Svg>
-      <path d="M9.5 15.5 H16.5 Q17.25 15.5 17 16.25" />
+      <path d="M9.5 15.5 H16.5" />
       <path d="M10 12 H14" />
       <path d="M13 15.5 V18" />
       <path d="M11 18 H15" />
       <path
         key={`${play.n}-${reclining ? "recline" : "upright"}`}
         className={`${styles.seatback} ${cls ?? ""}`}
-        d="M9.5 15.5 L7.75 8 Q7.5 6.5 9 6.5"
+        d="M9.5 15.5 L7.75 7.25"
         onAnimationEnd={reclining ? finishFirstStep : undefined}
       />
     </Svg>
