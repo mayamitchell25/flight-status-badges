@@ -125,12 +125,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-.perforation {
-  stroke-dasharray: 0.25 2.75;
-}
-
-/* Hidden is 1.01, not 1: with round caps, a dash ending exactly on a path
-   end still paints a cap dot. The long gap (2) keeps the next dash away. */
 @keyframes draw {
   from {
     stroke-dashoffset: 1.01;
@@ -147,25 +141,36 @@
     calc(var(--stagger, 0ms) + var(--dur-draw-delay)) both;
 }
 
-/* Boarding: bars draw in 30ms apart. On replay they first wipe top to
-   bottom (hide from the start of each path), then redraw. */
-.barDraw {
-  stroke-dasharray: 1 2;
-  animation: draw var(--dur-move) var(--ease-out-expo)
-    calc(var(--stagger, 0ms) + var(--i) * var(--dur-bar-stagger)) both;
+/* Boarding: the seatback pivots at the seat (9, 15). Load brings it from
+   reclined to upright; hover reclines it, then brings it back. */
+.seatback {
+  transform-box: view-box;
+  transform-origin: 9px 15px;
 }
 
-.barWipe {
-  stroke-dasharray: 1 2;
-  animation: bar-wipe var(--dur-move) var(--ease-move) both;
+.seatUpright {
+  animation: seat-upright var(--dur-move) var(--ease-move) var(--stagger, 0ms) both;
 }
 
-@keyframes bar-wipe {
+.seatRecline {
+  animation: seat-recline 160ms var(--ease-move) both;
+}
+
+@keyframes seat-upright {
   from {
-    stroke-dashoffset: 0;
+    transform: rotate(-14deg);
   }
   to {
-    stroke-dashoffset: -1.01;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes seat-recline {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-14deg);
   }
 }
 
@@ -236,7 +241,7 @@
   }
 }
 
-/* Reduced motion: static end states. Checks, bars and planes fully drawn,
+/* Reduced motion: static end states. Checks and planes fully drawn, the seat upright,
    the clock frozen at 12:22, status changes swap instantly. */
 @media (prefers-reduced-motion: reduce) {
   .badge,

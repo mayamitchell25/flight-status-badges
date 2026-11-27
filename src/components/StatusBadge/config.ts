@@ -25,8 +25,8 @@ export const STATUS_CONFIG = [
     status: "boarding",
     label: "Boarding",
     colors: { icon: "#2c6be8", track: "#e7effc", text: "#5a86dc" },
-    icon: "boarding-pass",
-    animation: "barcode-scan",
+    icon: "seat",
+    animation: "seatback-upright",
   },
   {
     status: "delayed",

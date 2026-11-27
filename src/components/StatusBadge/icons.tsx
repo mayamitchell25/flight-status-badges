@@ -9,7 +9,7 @@ import styles from "./StatusBadge.module.css";
 /**
  * One play of an icon's signature.
  * - enter: load or status change (draw in; Delayed advances an hour)
- * - replay: hover (check redraws; bars and planes erase, then redraw)
+ * - replay: hover (check redraws; seat reclines then returns; planes erase, then redraw)
  * - still: no motion, drawn at rest (the outgoing icon during a morph)
  */
 export type Play = { n: number; mode: "enter" | "replay" | "still" };
@@ -54,32 +54,25 @@ export function Check({ play }: IconProps) {
   );
 }
 
-// Boarding: one ticket with semicircle notches in the top and bottom edges
-// at the perforation (x 14.5), and three horizontal barcode lines in the
-// right stub. Only the barcode lines animate.
-const TICKET =
-  "M5.5 7 H13.25 A1.25 1.25 0 0 0 15.75 7 H18.5 A1.5 1.5 0 0 1 20 8.5 V15.5 A1.5 1.5 0 0 1 18.5 17 H15.75 A1.25 1.25 0 0 0 13.25 17 H5.5 A1.5 1.5 0 0 1 4 15.5 V8.5 A1.5 1.5 0 0 1 5.5 7 Z";
-const BAR_Y = [10, 12, 14];
-
-export function BoardingPass({ play }: IconProps) {
-  const { inFirstStep: wiping, finishFirstStep } = useTwoStep(play);
-  const barClass =
-    play.mode === "still" ? undefined : wiping ? styles.barWipe : styles.barDraw;
+// Boarding: side-view seat. Cushion, post and foot stay still; only the
+// seatback moves, pivoting at (9, 15). Upright is 0deg, reclined is -14deg.
+// Load: reclined -> upright. Hover: recline, then back to upright.
+export function Seat({ play }: IconProps) {
+  const { inFirstStep: reclining, finishFirstStep } = useTwoStep(play);
+  const cls =
+    play.mode === "still" ? undefined : reclining ? styles.seatRecline : styles.seatUpright;
 
   return (
     <Svg>
-      <path d={TICKET} />
-      <path className={styles.perforation} d="M14.5 9 V15" />
-      {BAR_Y.map((y, i) => (
-        <path
-          key={`${y}-${play.n}-${wiping ? "wipe" : "draw"}`}
-          className={barClass}
-          style={{ "--i": i } as CSSProperties}
-          pathLength={1}
-          d={`M16.25 ${y} H18.25`}
-          onAnimationEnd={wiping && i === BAR_Y.length - 1 ? finishFirstStep : undefined}
-        />
-      ))}
+      <path d="M9 15 H16" />
+      <path d="M12.5 15 V18" />
+      <path d="M10.5 18 H14.5" />
+      <path
+        key={`${play.n}-${reclining ? "recline" : "upright"}`}
+        className={`${styles.seatback} ${cls ?? ""}`}
+        d="M9 15 L9 7"
+        onAnimationEnd={reclining ? finishFirstStep : undefined}
+      />
     </Svg>
   );
 }
@@ -167,7 +160,7 @@ export const PlaneDown = ({ play }: IconProps) => <Plane d={PLANE_DOWN} play={pl
 
 export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
   check: Check,
-  "boarding-pass": BoardingPass,
+  seat: Seat,
   clock: Clock,
   "plane-outline-up": PlaneUp,
   "plane-outline-down": PlaneDown,
@@ -176,7 +169,7 @@ export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
 /** How long one play runs, in ms, before any load stagger. */
 export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> = {
   check: { enter: 360, replay: 360 },
-  "boarding-pass": { enter: 300, replay: 540 },
+  seat: { enter: 240, replay: 400 },
   clock: { enter: 700, replay: 700 },
   "plane-outline-up": { enter: 360, replay: 520 },
   "plane-outline-down": { enter: 360, replay: 520 },
