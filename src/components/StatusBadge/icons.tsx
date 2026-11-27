@@ -108,22 +108,20 @@ export function Clock({ play }: IconProps) {
 }
 
 // Departed / Arrived: side-view outline plane as two open paths that both
-// start at the tail and meet at a rounded nose: upper = small tail fin +
-// spine, lower = belly + one swept wing. The fuselage keeps ~3px of open
-// space between its edges, and the fin and wing tip stay ~2px open inside.
-// Both poses use the same scale (the nose-up pose spans ~15.5px) and are
-// baked into the path data (no CSS rotation).
+// start at the tail and meet at the nose: upper = tail fin + spine, lower =
+// belly + wing. Poses are baked into the path data (no CSS rotation),
+// scaled to 90% around (12, 12) to match the check's visual weight.
 const PLANE_UP = {
   upper:
-    "M7.14 14.17 L4.25 9.08 L7.48 7.78 L10.68 8.99 L15.52 7.03 C17.49 6.23 19.1 6.62 19.61 7.88",
+    "M7.02 13.57 L5.48 10.12 L6.7 9.58 L9.69 10.73 L15.56 8.11 C16.94 7.5 18.08 7.73 18.42 8.5",
   lower:
-    "M7.14 14.17 Q7.75 15.17 9.01 14.66 L11.88 13.5 L11.57 17.38 L14.79 16.08 L15.46 12.06 L17.25 11.33 C19.23 10.54 20.12 9.13 19.61 7.88",
+    "M7.02 13.57 Q7.63 14.95 9.02 14.34 L11.78 13.11 L11.73 16.24 L13.28 15.55 L14.38 11.96 L16.79 10.88 C18.17 10.26 18.76 9.25 18.42 8.5",
 };
 const PLANE_DOWN = {
   upper:
-    "M5.28 11.49 L6.74 5.82 L9.96 7.12 L11.43 10.22 L16.27 12.17 C18.24 12.97 19.13 14.37 18.62 15.63",
+    "M6.35 10.74 L7.89 7.28 L9.09 7.82 L10.25 10.82 L16.11 13.43 C17.5 14.05 18.08 15.06 17.74 15.82",
   lower:
-    "M5.28 11.49 Q5.03 12.64 6.28 13.14 L9.15 14.3 L6.23 16.88 L9.46 18.18 L12.73 15.75 L14.53 16.47 C16.5 17.27 18.12 16.88 18.62 15.63",
+    "M6.35 10.74 Q5.74 12.13 7.11 12.74 L9.88 13.97 L7.52 16.02 L9.07 16.72 L12.47 15.12 L14.89 16.19 C16.27 16.82 17.41 16.57 17.74 15.82",
 };
 
 function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } }) {
