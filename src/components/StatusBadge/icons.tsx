@@ -96,7 +96,7 @@ export function Clock({ play }: IconProps) {
       <path
         key={`h${play.n}`}
         className={`${styles.hand} ${styles.hour} ${animate ? styles.handLoop : ""}`}
-        d="M12 12 V9.5"
+        d="M12 12 V8.75"
       />
       <path
         key={`m${play.n}`}
