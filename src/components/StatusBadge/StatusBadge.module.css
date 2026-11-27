@@ -134,10 +134,10 @@
   }
 }
 
-/* On time: check draws itself, 280ms after 80ms. */
+/* On time: check draws itself, 420ms after 80ms. */
 .checkDraw {
   stroke-dasharray: 1 2;
-  animation: draw var(--dur-draw) var(--ease-out-expo)
+  animation: draw var(--dur-check) var(--ease-out-expo)
     calc(var(--stagger, 0ms) + var(--dur-draw-delay)) both;
 }
 
@@ -174,48 +174,67 @@
   }
 }
 
-/* Delayed: one 700ms motion. Minute +360deg, hour +30deg. */
+/* Delayed: one loop that returns to 12:22. 0-700ms minute +360deg and hour
+   +30deg, hold 120ms, then 820-1140ms the hour hand returns. The minute hand
+   ends at 492deg, which is the same pose as its 132deg rest. */
 .hand {
   transform-box: view-box;
   transform-origin: 12px 12px;
 }
 
 .hour {
-  transform: rotate(var(--hour-to, 11deg));
+  transform: rotate(11deg);
 }
 
 .minute {
-  transform: rotate(var(--minute-to, 132deg));
+  transform: rotate(132deg);
 }
 
-.hour.handAdvance {
-  animation: delayed-hour var(--dur-clock) var(--ease-move) var(--stagger, 0ms) both;
+.hour.handLoop {
+  animation: delayed-hour-loop var(--dur-clock-loop) linear var(--stagger, 0ms) both;
 }
 
-.minute.handAdvance {
-  animation: delayed-minute var(--dur-clock) var(--ease-move) var(--stagger, 0ms) both;
+.minute.handLoop {
+  animation: delayed-minute-loop var(--dur-clock-loop) linear var(--stagger, 0ms) both;
 }
 
-@keyframes delayed-hour {
-  from {
-    transform: rotate(var(--hour-from));
+/* Stops: 700 / 1140 = 61.4%, 820 / 1140 = 71.93%. The ease is set per
+   segment so each phase gets the full curve. It is written out because
+   Chrome ignores var() for animation-timing-function inside keyframes. */
+@keyframes delayed-hour-loop {
+  0% {
+    transform: rotate(11deg);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); /* --ease-move */
   }
-  to {
-    transform: rotate(var(--hour-to));
+  61.4% {
+    transform: rotate(41deg);
+    animation-timing-function: linear;
+  }
+  71.93% {
+    transform: rotate(41deg);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); /* --ease-move */
+  }
+  100% {
+    transform: rotate(11deg);
   }
 }
 
-@keyframes delayed-minute {
-  from {
-    transform: rotate(var(--minute-from));
+@keyframes delayed-minute-loop {
+  0% {
+    transform: rotate(132deg);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); /* --ease-move */
   }
-  to {
-    transform: rotate(var(--minute-to));
+  61.4% {
+    transform: rotate(492deg);
+  }
+  100% {
+    transform: rotate(492deg);
   }
 }
 
-/* Departed / Arrived: both edges draw tail to nose and hold. On replay,
-   erase first, then redraw. */
+/* Departed / Arrived: both edges draw tail to nose and hold. On replay the
+   stroke first erases tail to nose (negative offset: the tail disappears
+   first), then redraws tail to nose. */
 .planeDraw {
   stroke-dasharray: 1 2;
   animation: draw var(--dur-draw) var(--ease-out-expo)
@@ -237,7 +256,7 @@
     stroke-dashoffset: 0;
   }
   to {
-    stroke-dashoffset: 1.01;
+    stroke-dashoffset: -1.01;
   }
 }
 
@@ -252,12 +271,6 @@
   .exit {
     display: none;
   }
-  .hour {
-    transform: rotate(11deg) !important;
-  }
-  .minute {
-    transform: rotate(132deg) !important;
-  }
 }
 
 :global([data-reduced="true"]) .badge,
@@ -267,10 +280,4 @@
 }
 :global([data-reduced="true"]) .exit {
   display: none;
-}
-:global([data-reduced="true"]) .hour {
-  transform: rotate(11deg) !important;
-}
-:global([data-reduced="true"]) .minute {
-  transform: rotate(132deg) !important;
 }

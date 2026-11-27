@@ -19,8 +19,10 @@
   --dur-fade: 140ms;
   --dur-move: 240ms;
   --dur-draw: 280ms;
+  --dur-check: 420ms;
   --dur-draw-delay: 80ms;
   --dur-clock: 700ms;
+  --dur-clock-loop: 1140ms; /* 700 advance + 120 hold + 320 return */
   --dur-bar-stagger: 30ms;
 
   --badge-glyph: #ffffff;

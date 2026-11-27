@@ -8,7 +8,7 @@ import styles from "./StatusBadge.module.css";
 
 /**
  * One play of an icon's signature.
- * - enter: load or status change (draw in; Delayed advances an hour)
+ * - enter: load or status change (draw in; Delayed loops an hour and back)
  * - replay: hover (check redraws; seat reclines then returns; planes erase, then redraw)
  * - still: no motion, drawn at rest (the outgoing icon during a morph)
  */
@@ -54,10 +54,16 @@ export function Check({ play }: IconProps) {
   );
 }
 
-// Boarding: side-view seat. Cushion, armrest, post and foot stay still; only
-// the seatback (a straight lean) moves, pivoting at (9.5, 15).
-// Upright is the drawn pose at 0deg, reclined is -12deg.
-// Load: reclined -> upright. Hover: recline, then back to upright.
+// Boarding: side-view seat in two pieces that overlap at the pivot (9.5, 15),
+// where the back meets the cushion:
+// - the back + armrest group, which reclines (0deg upright, -12deg reclined)
+// - the static base: cushion, post and foot as one continuous path
+// Each piece is a single path; collinear runs are retraced so the T-joints
+// stay solid with round joins. Load: reclined -> upright. Hover: recline,
+// then back to upright.
+const SEAT_BASE = "M9.5 15 H16.5 H13 V17.5 H11 H15";
+const SEAT_BACK = "M14 11.5 H8.76 L7.75 6.75 L9.5 15";
+
 export function Seat({ play }: IconProps) {
   const { inFirstStep: reclining, finishFirstStep } = useTwoStep(play);
   const cls =
@@ -65,49 +71,35 @@ export function Seat({ play }: IconProps) {
 
   return (
     <Svg>
-      <path d="M9.5 15 H16.5" />
-      <path d="M10 11.5 H14" />
-      <path d="M13 15 V17.5" />
-      <path d="M11 17.5 H15" />
-      <path
+      <path d={SEAT_BASE} />
+      <g
         key={`${play.n}-${reclining ? "recline" : "upright"}`}
         className={`${styles.seatback} ${cls ?? ""}`}
-        d="M9.5 15 L7.75 6.75"
         onAnimationEnd={reclining ? finishFirstStep : undefined}
-      />
+      >
+        <path d={SEAT_BACK} />
+      </g>
     </Svg>
   );
 }
 
 // Delayed: outline clock resting at 12:22 (hour 11deg, minute 132deg). Each
-// play advances one hour: minute +360deg, hour +30deg. Hands stay at the new
-// time; the count resets when the icon remounts (status leaves delayed).
-const HOUR_REST = 11;
-const MINUTE_REST = 132;
-
+// play is one loop: minute +360deg and hour +30deg (700ms), hold 120ms, then
+// the hour hand returns to rest (320ms). Both hands end exactly at rest.
 export function Clock({ play }: IconProps) {
-  const [firstN] = useState(play.n);
-  const advances = play.mode === "still" ? 0 : play.n - firstN + 1;
-  const hourTo = (HOUR_REST + 30 * advances) % 360;
-  const animate = advances > 0;
-  const vars = {
-    "--hour-from": `${hourTo - 30}deg`,
-    "--hour-to": `${hourTo}deg`,
-    "--minute-from": `${MINUTE_REST}deg`,
-    "--minute-to": `${MINUTE_REST + 360}deg`,
-  } as CSSProperties;
+  const animate = play.mode !== "still";
 
   return (
-    <Svg style={animate ? vars : undefined}>
+    <Svg>
       <circle cx="12" cy="12" r="7" />
       <path
         key={`h${play.n}`}
-        className={`${styles.hand} ${styles.hour} ${animate ? styles.handAdvance : ""}`}
+        className={`${styles.hand} ${styles.hour} ${animate ? styles.handLoop : ""}`}
         d="M12 12 V9.5"
       />
       <path
         key={`m${play.n}`}
-        className={`${styles.hand} ${styles.minute} ${animate ? styles.handAdvance : ""}`}
+        className={`${styles.hand} ${styles.minute} ${animate ? styles.handLoop : ""}`}
         d="M12 12 V8.25"
       />
     </Svg>
@@ -117,18 +109,18 @@ export function Clock({ play }: IconProps) {
 // Departed / Arrived: side-view outline plane as two open paths that both
 // start at the tail and meet at the nose: upper = tail fin + spine, lower =
 // belly + wing. Poses are baked into the path data (no CSS rotation),
-// scaled to 90% around (12, 12) to match the check's visual weight.
+// scaled to 88% around (12, 12) so the 1.5px lines have room to breathe.
 const PLANE_UP = {
   upper:
-    "M7.02 13.57 L5.48 10.12 L6.7 9.58 L9.69 10.73 L15.56 8.11 C16.94 7.5 18.08 7.73 18.42 8.5",
+    "M7.13 13.54 L5.63 10.16 L6.82 9.63 L9.74 10.76 L15.48 8.2 C16.83 7.6 17.95 7.83 18.27 8.58",
   lower:
-    "M7.02 13.57 Q7.63 14.95 9.02 14.34 L11.78 13.11 L11.73 16.24 L13.28 15.55 L14.38 11.96 L16.79 10.88 C18.17 10.26 18.76 9.25 18.42 8.5",
+    "M7.13 13.54 Q7.73 14.89 9.09 14.29 L11.79 13.08 L11.74 16.14 L13.25 15.47 L14.32 11.96 L16.68 10.9 C18.04 10.3 18.61 9.32 18.27 8.58",
 };
 const PLANE_DOWN = {
   upper:
-    "M6.35 10.74 L7.89 7.28 L9.09 7.82 L10.25 10.82 L16.11 13.43 C17.5 14.05 18.08 15.06 17.74 15.82",
+    "M6.47 10.77 L7.98 7.39 L9.16 7.92 L10.28 10.85 L16.02 13.4 C17.38 14.01 17.95 14.99 17.61 15.73",
   lower:
-    "M6.35 10.74 Q5.74 12.13 7.11 12.74 L9.88 13.97 L7.52 16.02 L9.07 16.72 L12.47 15.12 L14.89 16.19 C16.27 16.82 17.41 16.57 17.74 15.82",
+    "M6.47 10.77 Q5.88 12.12 7.22 12.72 L9.92 13.93 L7.62 15.93 L9.14 16.61 L12.46 15.05 L14.82 16.1 C16.17 16.71 17.29 16.47 17.61 15.73",
 };
 
 function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } }) {
@@ -170,9 +162,9 @@ export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
 
 /** How long one play runs, in ms, before any load stagger. */
 export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> = {
-  check: { enter: 360, replay: 360 },
+  check: { enter: 500, replay: 500 },
   seat: { enter: 240, replay: 400 },
-  clock: { enter: 700, replay: 700 },
+  clock: { enter: 1140, replay: 1140 },
   "plane-outline-up": { enter: 360, replay: 520 },
   "plane-outline-down": { enter: 360, replay: 520 },
 };
