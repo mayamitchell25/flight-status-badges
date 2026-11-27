@@ -83,7 +83,8 @@ export function Seat({ play }: IconProps) {
   );
 }
 
-// Delayed: outline clock resting at 12:22 (hour 11deg, minute 132deg). Each
+// Delayed: outline clock at rest with the hour hand at 12 (0deg) and the
+// minute hand at about 4 o'clock (125deg). Each
 // play is one loop: minute +360deg and hour +30deg (700ms), hold 120ms, then
 // the hour hand returns to rest (320ms). Both hands end exactly at rest.
 export function Clock({ play }: IconProps) {
@@ -107,20 +108,22 @@ export function Clock({ play }: IconProps) {
 }
 
 // Departed / Arrived: side-view outline plane as two open paths that both
-// start at the tail and meet at the nose: upper = tail fin + spine, lower =
-// belly + wing. Poses are baked into the path data (no CSS rotation),
-// scaled to 88% around (12, 12) so the 1.5px lines have room to breathe.
+// start at the tail and meet at a rounded nose: upper = small tail fin +
+// spine, lower = belly + one swept wing. The fuselage keeps ~3px of open
+// space between its edges, and the fin and wing tip stay ~2px open inside.
+// Both poses use the same scale (the nose-up pose spans ~15.5px) and are
+// baked into the path data (no CSS rotation).
 const PLANE_UP = {
   upper:
-    "M7.13 13.54 L5.63 10.16 L6.82 9.63 L9.74 10.76 L15.48 8.2 C16.83 7.6 17.95 7.83 18.27 8.58",
+    "M7.14 14.17 L4.25 9.08 L7.48 7.78 L10.68 8.99 L15.52 7.03 C17.49 6.23 19.1 6.62 19.61 7.88",
   lower:
-    "M7.13 13.54 Q7.73 14.89 9.09 14.29 L11.79 13.08 L11.74 16.14 L13.25 15.47 L14.32 11.96 L16.68 10.9 C18.04 10.3 18.61 9.32 18.27 8.58",
+    "M7.14 14.17 Q7.75 15.17 9.01 14.66 L11.88 13.5 L11.57 17.38 L14.79 16.08 L15.46 12.06 L17.25 11.33 C19.23 10.54 20.12 9.13 19.61 7.88",
 };
 const PLANE_DOWN = {
   upper:
-    "M6.47 10.77 L7.98 7.39 L9.16 7.92 L10.28 10.85 L16.02 13.4 C17.38 14.01 17.95 14.99 17.61 15.73",
+    "M5.28 11.49 L6.74 5.82 L9.96 7.12 L11.43 10.22 L16.27 12.17 C18.24 12.97 19.13 14.37 18.62 15.63",
   lower:
-    "M6.47 10.77 Q5.88 12.12 7.22 12.72 L9.92 13.93 L7.62 15.93 L9.14 16.61 L12.46 15.05 L14.82 16.1 C16.17 16.71 17.29 16.47 17.61 15.73",
+    "M5.28 11.49 Q5.03 12.64 6.28 13.14 L9.15 14.3 L6.23 16.88 L9.46 18.18 L12.73 15.75 L14.53 16.47 C16.5 17.27 18.12 16.88 18.62 15.63",
 };
 
 function Plane({ d, play }: IconProps & { d: { upper: string; lower: string } }) {

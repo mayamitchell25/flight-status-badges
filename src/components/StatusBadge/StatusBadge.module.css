@@ -174,20 +174,20 @@
   }
 }
 
-/* Delayed: one loop that returns to 12:22. 0-700ms minute +360deg and hour
+/* Delayed: one loop that returns to rest (hour 0deg, minute 125deg). 0-700ms minute +360deg and hour
    +30deg, hold 120ms, then 820-1140ms the hour hand returns. The minute hand
-   ends at 492deg, which is the same pose as its 132deg rest. */
+   ends at 485deg, which is the same pose as its 125deg rest. */
 .hand {
   transform-box: view-box;
   transform-origin: 12px 12px;
 }
 
 .hour {
-  transform: rotate(11deg);
+  transform: rotate(0deg);
 }
 
 .minute {
-  transform: rotate(132deg);
+  transform: rotate(125deg);
 }
 
 .hour.handLoop {
@@ -203,32 +203,32 @@
    Chrome ignores var() for animation-timing-function inside keyframes. */
 @keyframes delayed-hour-loop {
   0% {
-    transform: rotate(11deg);
+    transform: rotate(0deg);
     animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); /* --ease-move */
   }
   61.4% {
-    transform: rotate(41deg);
+    transform: rotate(30deg);
     animation-timing-function: linear;
   }
   71.93% {
-    transform: rotate(41deg);
+    transform: rotate(30deg);
     animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); /* --ease-move */
   }
   100% {
-    transform: rotate(11deg);
+    transform: rotate(0deg);
   }
 }
 
 @keyframes delayed-minute-loop {
   0% {
-    transform: rotate(132deg);
+    transform: rotate(125deg);
     animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); /* --ease-move */
   }
   61.4% {
-    transform: rotate(492deg);
+    transform: rotate(485deg);
   }
   100% {
-    transform: rotate(492deg);
+    transform: rotate(485deg);
   }
 }
 
@@ -261,7 +261,7 @@
 }
 
 /* Reduced motion: static end states. Checks and planes fully drawn, the seat upright,
-   the clock frozen at 12:22, status changes swap instantly. */
+   the clock frozen at rest, status changes swap instantly. */
 @media (prefers-reduced-motion: reduce) {
   .badge,
   .badge * {
