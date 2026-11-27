@@ -174,8 +174,8 @@ export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
 
 /** How long one play runs, in ms, before any load stagger. */
 export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> = {
-  check: { enter: 580, replay: 580 },
-  seat: { enter: 240, replay: 460 },
+  check: { enter: 660, replay: 660 },
+  seat: { enter: 240, replay: 500 },
   clock: { enter: 1140, replay: 1140 },
   // enter: 80 delay + 520 draw. replay: 420 erase, 120 hold, 520 draw.
   "plane-outline-up": { enter: 600, replay: 1060 },

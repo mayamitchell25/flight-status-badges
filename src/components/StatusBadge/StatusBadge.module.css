@@ -136,7 +136,7 @@
 
 /* Icon timings are multiplied by --time-scale (1, or 4 with ?slow=1). */
 
-/* On time: check draws itself, 420ms after 160ms. */
+/* On time: check draws itself, 420ms after 240ms. */
 .checkDraw {
   stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-check) * var(--time-scale, 1)) var(--ease-out-expo)
@@ -144,7 +144,7 @@
 }
 
 /* Boarding: the seatback pivots at the seat (9.5, 15). Load brings it from
-   reclined to upright; hover reclines it (160ms), holds 60ms at full
+   reclined to upright; hover reclines it (160ms), holds 100ms at full
    recline, then brings it back (240ms). */
 .seatback {
   transform-box: view-box;

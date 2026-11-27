@@ -20,8 +20,8 @@
   --dur-move: 240ms;
   --dur-draw: 280ms;
   --dur-check: 420ms;
-  --dur-check-delay: 160ms;
-  --dur-seat-hold: 60ms; /* seat holds at full recline on hover */
+  --dur-check-delay: 240ms;
+  --dur-seat-hold: 100ms; /* seat holds at full recline on hover */
   --dur-draw-delay: 80ms;
   --dur-clock: 700ms;
   --dur-clock-loop: 1140ms; /* 700 advance + 120 hold + 320 return */
