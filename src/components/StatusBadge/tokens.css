@@ -1,0 +1,47 @@
+:root {
+  --badge-height: 30px;
+  --badge-radius: 999px;
+  --badge-icon-size: 24px;
+  --badge-icon-inset: 3px;
+  --badge-gap: 5px;
+  --badge-pad-right: 10px;
+  --badge-cluster-gap: 6px;
+  --badge-stroke: 1.75px;
+  --badge-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --badge-font-size: 14px;
+  --badge-font-weight: 500;
+  --badge-letter-spacing: 0.01em;
+
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);      /* transforms, 200–260ms */
+  --ease-fade: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* opacity, 120–185ms */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);  /* check / plane / barcode draws */
+
+  --dur-fade: 140ms;
+  --dur-move: 240ms;
+  --dur-draw: 280ms;
+  --dur-draw-delay: 80ms;
+  --dur-clock: 700ms;
+  --dur-bar-stagger: 30ms;
+
+  --badge-glyph: #ffffff;
+
+  --on-time-icon: #169a62;
+  --on-time-track: #e7f5ed;
+  --on-time-text: #3eab78;
+
+  --boarding-icon: #2c6be8;
+  --boarding-track: #e7effc;
+  --boarding-text: #5a86dc;
+
+  --delayed-icon: #d8900f;
+  --delayed-track: #f7f0dc;
+  --delayed-text: #c08a22;
+
+  --departed-icon: #3d4ed0;
+  --departed-track: #e8eaf9;
+  --departed-text: #6572c8;
+
+  --arrived-icon: #0e8f82;
+  --arrived-track: #e6f3f2;
+  --arrived-text: #3aa89c;
+}

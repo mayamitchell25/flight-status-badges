@@ -1,0 +1,94 @@
+/* Anatomy: [ 3px inset | 24px icon circle | 5px gap | label | 10px right pad ] */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--badge-height);
+  padding: var(--badge-icon-inset) var(--badge-pad-right) var(--badge-icon-inset)
+    var(--badge-icon-inset);
+  gap: var(--badge-gap);
+  border-radius: var(--badge-radius);
+  background-color: var(--track);
+  color: var(--text);
+  font-family: var(--badge-font);
+  font-size: var(--badge-font-size);
+  font-weight: var(--badge-font-weight);
+  letter-spacing: var(--badge-letter-spacing);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.badge:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--icon) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.onTime {
+  --icon: var(--on-time-icon);
+  --track: var(--on-time-track);
+  --text: var(--on-time-text);
+}
+.boarding {
+  --icon: var(--boarding-icon);
+  --track: var(--boarding-track);
+  --text: var(--boarding-text);
+}
+.delayed {
+  --icon: var(--delayed-icon);
+  --track: var(--delayed-track);
+  --text: var(--delayed-text);
+}
+.departed {
+  --icon: var(--departed-icon);
+  --track: var(--departed-track);
+  --text: var(--departed-text);
+}
+.arrived {
+  --icon: var(--arrived-icon);
+  --track: var(--arrived-track);
+  --text: var(--arrived-text);
+}
+
+.iconCircle {
+  display: grid;
+  flex: none;
+  width: var(--badge-icon-size);
+  height: var(--badge-icon-size);
+  border-radius: 50%;
+  background-color: var(--icon);
+}
+
+.label {
+  display: grid;
+  align-items: center;
+}
+
+.iconCircle > *,
+.label > * {
+  grid-area: 1 / 1;
+}
+
+/* Glyphs */
+
+.glyph {
+  display: block;
+  stroke: var(--badge-glyph);
+  stroke-width: var(--badge-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph * {
+  vector-effect: non-scaling-stroke;
+}
+
+.perforation {
+  stroke-dasharray: 0.25 2.75;
+}
+
+.hand {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
