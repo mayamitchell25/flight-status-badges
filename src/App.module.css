@@ -1,4 +1,5 @@
 .page {
+  --demo-gap: 12px; /* demo grid: one gap for rows and columns */
   min-height: 100vh;
   background: #f4f5f7;
   font-family: var(--badge-font);
@@ -15,13 +16,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--badge-cluster-gap); /* same gap between rows as between badges */
+  gap: var(--demo-gap); /* row-gap */
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: var(--badge-cluster-gap);
+  justify-content: center;
+  gap: var(--demo-gap); /* column-gap */
 }
 
 .tools {
