@@ -10,7 +10,7 @@ import { TIME_SCALE } from "../components/StatusBadge/timing";
  * The scripted demo loop for recording (demo page only):
  * 1. empty grid  2. nod in one at a time, each icon firing as its badge lands
  * 4. hold-1 after the last badge's animation  5. replay all at once
- * 6. hold-2 after the longest replay  7. nod out one at a time, in reading
+ * 6. hold-2 after the longest replay (no hover)  7. nod out one at a time, in reading
  * order  8. hold-3, loop to 2.
  * Timings come from the --demo-* tokens on `root` and the icons' own
  * durations, all scaled by ?slow=1.
@@ -32,6 +32,8 @@ export function useDemoSequence({
   const [count, setCount] = useState(enabled ? 0 : order.length);
   // How many badges (in reading order) have started leaving
   const [out, setOut] = useState(0);
+  // The grid's badges are promoted to layers for the exit only
+  const [promote, setPromote] = useState(false);
   const [instant, setInstant] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [hidden, setHidden] = useState(() => document.visibilityState === "hidden");
@@ -69,6 +71,13 @@ export function useDemoSequence({
     };
     const icon = (status: FlightStatus) => PLAY_DURATION[getStatusConfig(status).icon];
     const hover = (on: boolean) => controller.current?.setHoverEnabled(on);
+    // Resolves once no icon animation is running in the grid
+    const iconsAtRest = () => {
+      const anims = [...(root.current?.querySelectorAll("[data-slot] svg, [data-slot] svg *") ?? [])]
+        .flatMap((el) => el.getAnimations())
+        .filter((a) => a.playState === "running");
+      return Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+    };
 
     async function run() {
       await nextFrame();
@@ -87,6 +96,7 @@ export function useDemoSequence({
       setInstant(true);
       setCount(0);
       setOut(0);
+      setPromote(false);
       // Icons at their drawn rest pose, so each pop-in replay starts visible
       controller.current?.resetAll();
       await nextFrame();
@@ -122,15 +132,24 @@ export function useDemoSequence({
         hover(false);
 
         // 5-6. Replay all at once; hold after the longest one finishes.
+        // Hover stays off from here to the end of the exit: a replay started
+        // in this hold would still be drawing when the badges leave.
         controller.current?.playAll();
         await sleep(longestReplay);
         if (cancelled) return;
-        hover(true);
         await sleep(token("--demo-hold-2"));
         if (cancelled) return;
-        hover(false);
 
-        // 7. Nod out one at a time, in the same reading order
+        // The icons must sit at their static rest pose before the exit
+        await iconsAtRest();
+        if (cancelled) return;
+
+        // 7. Promote the badges a frame ahead, so no layer is created on the
+        // frame the exit starts; then nod out one at a time in reading order
+        setPromote(true);
+        await nextFrame();
+        await nextFrame();
+        if (cancelled) return;
         for (let i = 0; i < order.length; i++) {
           setOut(i + 1);
           if (i < order.length - 1) await sleep(token("--demo-out-stagger"));
@@ -141,6 +160,7 @@ export function useDemoSequence({
         if (cancelled) return;
         setCount(0);
         setOut(0);
+        setPromote(false);
         // Unseen while the grid is empty: every icon back at rest
         controller.current?.resetAll();
       }
@@ -154,5 +174,5 @@ export function useDemoSequence({
     };
   }, [enabled, hidden, runKey, order, root, controller]);
 
-  return { count, out, instant };
+  return { count, out, instant, promote };
 }

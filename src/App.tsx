@@ -55,7 +55,7 @@ export default function App() {
   const page = useRef<HTMLDivElement>(null);
   const controller = useRef<StatusBadgeGroupController>(null);
   const snapGrid = usePixelSnap();
-  const { count, out, instant } = useDemoSequence({
+  const { count, out, instant, promote } = useDemoSequence({
     order: ORDER,
     root: page,
     controller,
@@ -73,7 +73,7 @@ export default function App() {
           Hovering any badge replays all six, but only during the holds. */}
       <section className={styles.stage}>
         <StatusBadgeGroup autoplay={false} controller={controller}>
-          <div ref={snapGrid} className={styles.grid}>
+          <div ref={snapGrid} className={styles.grid} data-promote={promote || undefined}>
             {ROWS.map((row, r) => (
               <div key={r} className={styles.row}>
                 {row.map((status, c) => (
