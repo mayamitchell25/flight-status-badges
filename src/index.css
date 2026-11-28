@@ -4,3 +4,16 @@ body {
   background: #f4f5f7;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ?stage=board: the Stageshow prototype, centered at its design width */
+.stage-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.stage-slot {
+  width: min(760px, 100%);
+}

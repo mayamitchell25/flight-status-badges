@@ -17,6 +17,7 @@
   "ignorePatterns": [
     ".agents/**",
     ".claude/**",
-    "dist/**"
+    "dist/**",
+    "src/demo/kit/**"
   ]
 }

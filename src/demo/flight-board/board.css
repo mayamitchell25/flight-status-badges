@@ -1,0 +1,121 @@
+/* Scoped to the stage's root class. */
+.fb .ss-stage {
+  overflow: hidden;
+  background: #f4f5f7;
+}
+
+/* The window inset top and left, off the right and the bottom */
+.fb .fb-win {
+  position: absolute;
+  top: 48px;
+  left: 48px;
+  width: 744px;
+}
+
+/* Compact: one 16px gutter top and left, the window well past the right
+   edge, its content ending a gutter inside the stage */
+.fb .ss-stage[data-layout="compact"] .fb-win {
+  top: 16px;
+  left: 16px;
+  width: 400px;
+}
+
+.fb .fb-side {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px 10px;
+}
+
+.fb .fb-nav {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--ss-radius-sm);
+}
+
+.fb .fb-nav[data-active] {
+  background: var(--ss-ink-1);
+}
+
+.fb .fb-body {
+  min-height: 460px;
+  padding: 22px 66px 0 26px;
+  background: var(--ss-surface);
+}
+
+.fb .ss-stage[data-layout="compact"] .fb-body {
+  padding: 18px 74px 0 16px;
+}
+
+.fb .fb-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fb .fb-title {
+  color: var(--ss-text-strong);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fb .fb-list {
+  border-top: 1px solid var(--ss-line-faint);
+}
+
+/* One grid for real and placeholder rows: number, city, time, status */
+.fb .fb-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 48px 120px;
+  align-items: center;
+  gap: 16px;
+  height: 58px;
+  border-bottom: 1px solid var(--ss-line-faint);
+  white-space: nowrap;
+}
+
+.fb .ss-stage[data-layout="compact"] .fb-row {
+  grid-template-columns: 52px minmax(0, 1fr) 104px;
+  gap: 10px;
+}
+
+.fb .ss-stage[data-layout="compact"] .fb-time,
+.fb .ss-stage[data-layout="compact"] .fb-row--filler > .ss-bar:nth-child(3) {
+  display: none;
+}
+
+.fb .fb-code {
+  color: var(--ss-text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb .fb-city {
+  overflow: hidden;
+  color: var(--ss-text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.fb .fb-time {
+  color: var(--ss-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A lasting layer: rows below a new flight are pushed down by its height,
+   and the badge glides with them instead of stepping by whole pixels */
+.fb .fb-status {
+  display: flex;
+  will-change: transform;
+}
+
+/* Filler lines never run past their column */
+.fb .fb-row--filler .ss-bar {
+  max-width: 100%;
+}
