@@ -53,13 +53,13 @@
   opacity: 0;
 }
 
-/* A badge is promoted to its own layer only while it moves: during its
-   entrance, and for the exit, where the script promotes the whole grid two
-   frames before the first badge leaves (a layer created on the exit's first
-   frame re-rasterizes and can nudge the glyph). At rest it is ordinary paint,
-   with no layer and no transform. */
-.slot[data-state="in"]:not([data-settled]) > *,
-.grid[data-promote] .slot > * {
+/* While a badge is on stage (in, then out) its root is one composited
+   layer, so its circle and SVG move as one bitmap and no layer is created
+   as the exit starts. The badge has no overflow clipping at rest (only
+   during a width morph, which the demo never does), so the layer has no
+   rounded clip to seam. */
+.slot[data-state="in"] > *,
+.slot[data-state="out"] > * {
   will-change: transform, opacity;
 }
 

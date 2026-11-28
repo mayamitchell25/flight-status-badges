@@ -120,6 +120,7 @@ export function StatusBadge({
 
     if (prefersReducedMotion(el)) {
       el.style.width = "";
+      delete el.dataset.morphing;
       return;
     }
 
@@ -127,8 +128,14 @@ export function StatusBadge({
     const from = el.style.width ? el.getBoundingClientRect().width : lastWidth.current;
     el.style.width = "";
     const to = el.getBoundingClientRect().width;
-    if (!from || Math.abs(from - to) < 0.5) return;
+    if (!from || Math.abs(from - to) < 0.5) {
+      delete el.dataset.morphing;
+      return;
+    }
 
+    // Clip the label only while the width moves; at rest the badge has no
+    // overflow clipping (a rounded clip on a promoted layer can draw a seam)
+    el.dataset.morphing = "";
     el.style.width = `${from}px`;
     void el.offsetWidth; // commit the start width before retargeting
     frame.current = requestAnimationFrame(() => {
@@ -153,6 +160,7 @@ export function StatusBadge({
   const onTransitionEnd = (e: TransitionEvent<HTMLSpanElement>) => {
     if (e.target === e.currentTarget && e.propertyName === "width") {
       e.currentTarget.style.width = ""; // hug content again
+      delete e.currentTarget.dataset.morphing;
     }
   };
 

@@ -32,8 +32,6 @@ export function useDemoSequence({
   const [count, setCount] = useState(enabled ? 0 : order.length);
   // How many badges (in reading order) have started leaving
   const [out, setOut] = useState(0);
-  // The grid's badges are promoted to layers for the exit only
-  const [promote, setPromote] = useState(false);
   const [instant, setInstant] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [hidden, setHidden] = useState(() => document.visibilityState === "hidden");
@@ -96,7 +94,6 @@ export function useDemoSequence({
       setInstant(true);
       setCount(0);
       setOut(0);
-      setPromote(false);
       // Icons at their drawn rest pose, so each pop-in replay starts visible
       controller.current?.resetAll();
       await nextFrame();
@@ -144,12 +141,7 @@ export function useDemoSequence({
         await iconsAtRest();
         if (cancelled) return;
 
-        // 7. Promote the badges a frame ahead, so no layer is created on the
-        // frame the exit starts; then nod out one at a time in reading order
-        setPromote(true);
-        await nextFrame();
-        await nextFrame();
-        if (cancelled) return;
+        // 7. Nod out one at a time, in the same reading order
         for (let i = 0; i < order.length; i++) {
           setOut(i + 1);
           if (i < order.length - 1) await sleep(token("--demo-out-stagger"));
@@ -160,7 +152,6 @@ export function useDemoSequence({
         if (cancelled) return;
         setCount(0);
         setOut(0);
-        setPromote(false);
         // Unseen while the grid is empty: every icon back at rest
         controller.current?.resetAll();
       }
@@ -174,5 +165,5 @@ export function useDemoSequence({
     };
   }, [enabled, hidden, runKey, order, root, controller]);
 
-  return { count, out, instant, promote };
+  return { count, out, instant };
 }

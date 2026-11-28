@@ -8,7 +8,6 @@
   padding: var(--badge-icon-inset) var(--badge-pad-right) var(--badge-icon-inset)
     var(--badge-icon-inset);
   gap: var(--badge-gap);
-  overflow: hidden; /* clips the label while the width morphs */
   border-radius: var(--badge-radius);
   background-color: var(--track);
   color: var(--text);
@@ -23,6 +22,12 @@
     width var(--dur-move) var(--ease-move),
     background-color var(--dur-move) var(--ease-fade),
     color var(--dur-move) var(--ease-fade);
+}
+
+/* Only during a width morph: clips the label while the edge moves. Set and
+   cleared by the morph itself; a badge at rest never clips. */
+.badge[data-morphing] {
+  overflow: hidden;
 }
 
 .badge:focus-visible {
