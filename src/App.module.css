@@ -1,5 +1,13 @@
 .page {
   --demo-gap: 12px; /* demo grid: one gap for rows and columns */
+
+  /* Scripted demo loop (all scaled by ?slow=1 via --time-scale) */
+  --demo-pop-stagger: 220ms; /* between badges popping in */
+  --demo-pop-fade: 120ms; /* each badge fades 0 -> 1 */
+  --demo-hold-1: 600ms; /* after the last pop-in animation */
+  --demo-hold-2: 900ms; /* after the longest global replay */
+  --demo-exit-fade: 160ms; /* all six fade 1 -> 0 */
+  --demo-hold-3: 400ms; /* empty grid before looping */
   min-height: 100vh;
   background: #f4f5f7;
   font-family: var(--badge-font);
@@ -24,6 +32,22 @@
   align-items: center;
   justify-content: center;
   gap: var(--demo-gap); /* column-gap */
+}
+
+/* Each badge's reserved slot: only opacity changes, so nothing shifts. */
+.slot {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity calc(var(--demo-exit-fade) * var(--time-scale, 1)) var(--ease-fade);
+}
+
+.slot[data-visible="true"] {
+  opacity: 1;
+  transition-duration: calc(var(--demo-pop-fade) * var(--time-scale, 1));
+}
+
+.slot[data-instant="true"] {
+  transition: none;
 }
 
 .tools {

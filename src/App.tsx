@@ -1,31 +1,72 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { StatusBadge } from "./components/StatusBadge/StatusBadge";
 import { StatusBadgeGroup } from "./components/StatusBadge/StatusBadgeGroup";
+import type { StatusBadgeGroupController } from "./components/StatusBadge/StatusBadgeGroup";
+import { TIME_SCALE } from "./components/StatusBadge/timing";
+import { useDemoSequence } from "./demo/useDemoSequence";
 import { STATUS_CONFIG } from "./components/StatusBadge/config";
 import type { FlightStatus } from "./components/StatusBadge/config";
 import styles from "./App.module.css";
 
-// Two rows of three. The load stagger runs in reading order.
+// Two rows of three. The scripted sequence runs in reading order.
 const ROWS: FlightStatus[][] = [
   ["on-time", "delayed", "canceled"],
   ["boarding", "departed", "arrived"],
 ];
+const ORDER = ROWS.flat();
+
+function useSystemReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
 
 export default function App() {
   const [reduced, setReduced] = useState(false);
   const [morphStatus, setMorphStatus] = useState<FlightStatus>("on-time");
+  const systemReduced = useSystemReducedMotion();
+
+  // Scripted loop for recording (demo only). R restarts it.
+  const page = useRef<HTMLDivElement>(null);
+  const controller = useRef<StatusBadgeGroupController>(null);
+  const { count, instant } = useDemoSequence({
+    order: ORDER,
+    root: page,
+    controller,
+    enabled: !reduced && !systemReduced,
+  });
 
   return (
-    <div className={styles.page} data-reduced={reduced ? "true" : undefined}>
-      {/* Recording surface: the two rows alone, centered in the first screen. */}
+    <div
+      ref={page}
+      className={styles.page}
+      data-reduced={reduced ? "true" : undefined}
+      style={{ "--time-scale": TIME_SCALE } as CSSProperties}
+    >
+      {/* Recording surface: the two rows alone, centered in the first screen.
+          Hovering any badge replays all six, but only during the holds. */}
       <section className={styles.stage}>
-        {/* Group hover: entering any badge replays all six at once. */}
-        <StatusBadgeGroup>
+        <StatusBadgeGroup autoplay={false} controller={controller}>
           <div className={styles.grid}>
             {ROWS.map((row, r) => (
               <div key={r} className={styles.row}>
                 {row.map((status, c) => (
-                  <StatusBadge key={status} status={status} staggerIndex={r * row.length + c} />
+                  <span
+                    key={status}
+                    className={styles.slot}
+                    data-visible={r * row.length + c < count}
+                    data-instant={instant}
+                  >
+                    <StatusBadge status={status} />
+                  </span>
                 ))}
               </div>
             ))}

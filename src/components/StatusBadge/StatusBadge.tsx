@@ -4,6 +4,7 @@ import type { FlightStatus, StatusBadgeProps } from "./config";
 import { getStatusConfig } from "./config";
 import { ICONS, PLAY_DURATION } from "./icons";
 import { useStatusBadgeGroup } from "./StatusBadgeGroup";
+import { TIME_SCALE } from "./timing";
 import type { Play } from "./icons";
 import styles from "./StatusBadge.module.css";
 import "./tokens.css";
@@ -19,12 +20,6 @@ const STATUS_CLASS: Record<FlightStatus, string> = {
 
 const STAGGER_MS = 80;
 
-/** ?slow=1 multiplies every icon duration and delay by 4, for tuning. */
-const TIME_SCALE =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("slow") === "1"
-    ? 4
-    : 1;
 
 function prefersReducedMotion(el: Element | null) {
   if (!el) return false;
@@ -41,11 +36,15 @@ export function StatusBadge({
   "aria-label": ariaLabel,
 }: StatusBadgeProps) {
   const ref = useRef<HTMLSpanElement>(null);
+  const group = useStatusBadgeGroup();
 
   // The status currently shown, and the one fading out during a morph.
   const [shown, setShown] = useState(status);
   const [outgoing, setOutgoing] = useState<FlightStatus | null>(null);
-  const [play, setPlay] = useState<Play>({ n: 1, mode: "enter" });
+  // Play once on load, unless a group with autoplay off will drive it.
+  const [play, setPlay] = useState<Play>(() =>
+    group && !group.autoplay ? { n: 0, mode: "still" } : { n: 1, mode: "enter" },
+  );
   // The load stagger applies to the first play only.
   const [staggered, setStaggered] = useState(true);
   const stagger = staggered ? staggerIndex * STAGGER_MS : 0;
@@ -64,6 +63,10 @@ export function StatusBadge({
   // replay never cuts into a running signature.
   const busyUntil = useRef(0);
   useEffect(() => {
+    if (play.mode === "still") {
+      busyUntil.current = 0;
+      return;
+    }
     const icon = getStatusConfig(shown).icon;
     const mode = play.mode === "replay" ? "replay" : "enter";
     busyUntil.current =
@@ -77,22 +80,24 @@ export function StatusBadge({
     setPlay((p) => ({ n: p.n + 1, mode: "replay" }));
   };
 
-  // Group mode (opt-in via StatusBadgeGroup): entering any badge replays all
-  // of them at once. A badge still mid-animation restarts cleanly from its
+  // Group mode (opt-in via StatusBadgeGroup). "replay-all": every badge
+  // replays at once; a badge still mid-animation restarts cleanly from its
   // hidden / start pose (an "enter" play with no stagger) instead of being
-  // skipped or jumping into an erase.
-  const group = useStatusBadgeGroup();
+  // skipped or jumping into an erase. "play-one": this badge plays its
+  // entrance from the start.
   useEffect(() => {
     if (!group) return;
-    return group.subscribe(() => {
+    return group.subscribe((command) => {
       if (prefersReducedMotion(ref.current)) return;
+      if (command.type === "play-one" && command.status !== status) return;
       const busy = performance.now() < busyUntil.current;
+      const mode = command.type === "play-one" || busy ? "enter" : "replay";
       setStaggered(false);
-      setPlay((p) => ({ n: p.n + 1, mode: busy ? "enter" : "replay" }));
+      setPlay((p) => ({ n: p.n + 1, mode }));
     });
-  }, [group]);
+  }, [group, status]);
 
-  const onEnter = () => (group ? group.replayAll() : replay());
+  const onEnter = () => (group ? group.hover() : replay());
 
   // Width morph. width: auto can't transition, so measure: start from the
   // previous width, find the new natural width, then animate between pixels.
