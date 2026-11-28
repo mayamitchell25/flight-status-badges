@@ -48,6 +48,15 @@
   opacity: 0;
 }
 
+/* Each badge root is its own composited layer for its whole time on stage,
+   promoted before the entrance and kept through the exit. The circle and
+   the SVG are rasterized together once and move as one bitmap, and no layer
+   is created or dropped as the exit starts (which re-rasterizes and can
+   nudge the glyph against its circle by a subpixel). */
+.slot > * {
+  will-change: transform, opacity;
+}
+
 .slot[data-state="in"] > * {
   /* --ease-fade applies per keyframe segment: the rise decelerates into the
      peak, then the settle eases down */
@@ -88,15 +97,15 @@
 @keyframes badgeNodOut {
   0% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   35% {
     opacity: 1;
-    transform: translateY(-2px);
+    transform: translate3d(0, -2px, 0);
   }
   100% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 6px, 0);
   }
 }
 
