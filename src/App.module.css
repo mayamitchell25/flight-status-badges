@@ -3,11 +3,11 @@
 
   /* Scripted demo loop (all scaled by ?slow=1 via --time-scale) */
   --demo-pop-stagger: 220ms; /* between badges popping in */
-  --dur-demo-nod-in: 420ms; /* each badge's nod entrance */
+  --dur-demo-nod-in: 520ms; /* each badge's nod entrance */
   --dur-demo-nod-out: 280ms; /* each badge's nod exit */
   --demo-out-stagger: 120ms; /* between badges leaving, in reading order */
   --ease-nod-out: cubic-bezier(0.55, 0, 1, 0.45); /* ease-in: accelerates away */
-  --demo-nod-land: 0.45; /* where in the nod the badge lands and its icon starts */
+  --demo-nod-land: 0.55; /* where in the nod the badge lands and its icon starts */
   --demo-hold-1: 600ms; /* after the last pop-in animation */
   --demo-hold-2: 900ms; /* after the longest global replay */
   --demo-hold-3: 400ms; /* empty grid before looping */
@@ -49,7 +49,9 @@
 }
 
 .slot[data-state="in"] > * {
-  animation: badgeNodIn calc(var(--dur-demo-nod-in) * var(--time-scale, 1)) var(--ease-out-expo)
+  /* --ease-fade applies per keyframe segment: the rise decelerates into the
+     peak, then the settle eases down */
+  animation: badgeNodIn calc(var(--dur-demo-nod-in) * var(--time-scale, 1)) var(--ease-fade)
     both;
 }
 
@@ -62,18 +64,19 @@
   animation: none;
 }
 
-/* Rise 8px, overshoot 3px, settle. No scale. */
+/* Rise 8px with a single 2.5px overshoot, then settle. No scale. Opacity
+   is fully in by 40%, before the peak, so it never fades while settling. */
 @keyframes badgeNodIn {
   0% {
     opacity: 0;
     transform: translateY(8px);
   }
-  45% {
+  40% {
     opacity: 1;
-    transform: translateY(-3px);
   }
-  75% {
-    transform: translateY(1px);
+  55% {
+    opacity: 1;
+    transform: translateY(-2.5px);
   }
   100% {
     opacity: 1;
