@@ -3,7 +3,8 @@
 
   /* Scripted demo loop (all scaled by ?slow=1 via --time-scale) */
   --demo-pop-stagger: 220ms; /* between badges popping in */
-  --demo-pop-fade: 120ms; /* each badge fades 0 -> 1 */
+  --dur-demo-nod: 380ms; /* each badge's nod entrance */
+  --demo-nod-land: 0.45; /* where in the nod the badge lands and its icon starts */
   --demo-hold-1: 600ms; /* after the last pop-in animation */
   --demo-hold-2: 900ms; /* after the longest global replay */
   --demo-exit-fade: 160ms; /* all six fade 1 -> 0 */
@@ -34,7 +35,9 @@
   gap: var(--demo-gap); /* column-gap */
 }
 
-/* Each badge's reserved slot: only opacity changes, so nothing shifts. */
+/* Each badge's reserved slot. It never moves or clips, so nothing shifts.
+   Entering, the slot shows at once and the badge root inside it nods in
+   (transform + opacity). Leaving, the slot fades out with no movement. */
 .slot {
   display: inline-flex;
   opacity: 0;
@@ -43,11 +46,55 @@
 
 .slot[data-visible="true"] {
   opacity: 1;
-  transition-duration: calc(var(--demo-pop-fade) * var(--time-scale, 1));
+  transition: none;
+}
+
+.slot[data-visible="true"] > * {
+  animation: badge-nod calc(var(--dur-demo-nod) * var(--time-scale, 1)) var(--ease-out-expo) both;
 }
 
 .slot[data-instant="true"] {
   transition: none;
+}
+
+.slot[data-instant="true"] > * {
+  animation: none;
+}
+
+/* Rise 4px, overshoot 1.5px, settle. No scale. */
+@keyframes badge-nod {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+  75% {
+    transform: translateY(0.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced motion: a plain fade, no translate */
+@keyframes badge-nod-reduced {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot[data-visible="true"] > * {
+    animation-name: badge-nod-reduced;
+  }
+}
+
+.page[data-reduced="true"] .slot[data-visible="true"] > * {
+  animation-name: badge-nod-reduced;
 }
 
 .tools {

@@ -8,7 +8,7 @@ import { TIME_SCALE } from "../components/StatusBadge/timing";
 
 /**
  * The scripted demo loop for recording (demo page only):
- * 1. empty grid  2. pop-in one at a time, each icon firing as it appears
+ * 1. empty grid  2. nod in one at a time, each icon firing as its badge lands
  * 4. hold-1 after the last badge's animation  5. replay all at once
  * 6. hold-2 after the longest replay  7. fade all out  8. hold-3, loop to 2.
  * Timings come from the --demo-* tokens on `root` and the icons' own
@@ -89,19 +89,24 @@ export function useDemoSequence({
 
       const last = order[order.length - 1];
       const lastEnter = icon(last).enter * TIME_SCALE;
+      // Each icon starts as its badge lands, partway into the nod
+      const land = token("--dur-demo-nod") * (parseFloat(
+        root.current ? getComputedStyle(root.current).getPropertyValue("--demo-nod-land") : "",
+      ) || 0.45);
       const longestReplay = Math.max(...order.map((s) => icon(s).replay)) * TIME_SCALE;
 
       while (!cancelled) {
         // 2-3. Pop in one at a time; each icon fires as its badge appears.
         for (let i = 0; i < order.length; i++) {
           setCount(i + 1);
-          controller.current?.playOne(order[i]);
+          const status = order[i];
+          timers.push(window.setTimeout(() => controller.current?.playOne(status), land));
           if (i < order.length - 1) await sleep(token("--demo-pop-stagger"));
           if (cancelled) return;
         }
 
         // 4. Hold after the last badge's own animation finishes.
-        await sleep(lastEnter);
+        await sleep(land + lastEnter);
         if (cancelled) return;
         hover(true);
         await sleep(token("--demo-hold-1"));
