@@ -44,16 +44,20 @@
   display: inline-flex;
 }
 
+/* Rows are nudged onto whole pixels by usePixelSnap */
+.row {
+  position: relative;
+}
+
 .slot[data-state="hidden"] > * {
   opacity: 0;
 }
 
-/* Each badge root is its own composited layer for its whole time on stage,
-   promoted before the entrance and kept through the exit. The circle and
-   the SVG are rasterized together once and move as one bitmap, and no layer
-   is created or dropped as the exit starts (which re-rasterizes and can
-   nudge the glyph against its circle by a subpixel). */
-.slot > * {
+/* A badge is promoted to its own layer only while it moves: during its
+   entrance, and from the moment its exit starts. At rest it is ordinary
+   paint, with no layer and no transform. */
+.slot[data-state="in"]:not([data-settled]) > *,
+.slot[data-state="out"] > * {
   will-change: transform, opacity;
 }
 
@@ -61,7 +65,7 @@
   /* --ease-fade applies per keyframe segment: the rise decelerates into the
      peak, then the settle eases down */
   animation: badgeNodIn calc(var(--dur-demo-nod-in) * var(--time-scale, 1)) var(--ease-fade)
-    both;
+    backwards;
 }
 
 .slot[data-state="out"] > * {

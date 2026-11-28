@@ -120,9 +120,6 @@
 
 .glyph {
   display: block;
-  width: 24px;
-  height: 24px;
-  shape-rendering: geometricPrecision;
   stroke: var(--badge-glyph);
   stroke-width: var(--badge-stroke);
   stroke-linecap: round;

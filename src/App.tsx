@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { AnimationEvent, CSSProperties } from "react";
 import { StatusBadge } from "./components/StatusBadge/StatusBadge";
 import { StatusBadgeGroup } from "./components/StatusBadge/StatusBadgeGroup";
 import type { StatusBadgeGroupController } from "./components/StatusBadge/StatusBadgeGroup";
 import { TIME_SCALE } from "./components/StatusBadge/timing";
 import { useDemoSequence } from "./demo/useDemoSequence";
+import { usePixelSnap } from "./demo/usePixelSnap";
 import { STATUS_CONFIG } from "./components/StatusBadge/config";
 import type { FlightStatus } from "./components/StatusBadge/config";
 import styles from "./App.module.css";
@@ -15,6 +16,16 @@ const ROWS: FlightStatus[][] = [
   ["boarding", "departed", "arrived"],
 ];
 const ORDER = ROWS.flat();
+
+/**
+ * While a badge nods in it is promoted to its own layer; once the nod ends
+ * it is marked settled, drops the layer and rests as ordinary paint.
+ */
+function markNod(e: AnimationEvent<HTMLSpanElement>) {
+  if (!e.animationName.includes("badgeNodIn")) return;
+  if (e.type === "animationend") e.currentTarget.dataset.settled = "";
+  else delete e.currentTarget.dataset.settled;
+}
 
 /** A slot is hidden before its entrance, in once it has entered, out once it has left. */
 function slotState(index: number, count: number, out: number) {
@@ -43,6 +54,7 @@ export default function App() {
   // Scripted loop for recording (demo only). R restarts it.
   const page = useRef<HTMLDivElement>(null);
   const controller = useRef<StatusBadgeGroupController>(null);
+  const snapGrid = usePixelSnap();
   const { count, out, instant } = useDemoSequence({
     order: ORDER,
     root: page,
@@ -61,15 +73,18 @@ export default function App() {
           Hovering any badge replays all six, but only during the holds. */}
       <section className={styles.stage}>
         <StatusBadgeGroup autoplay={false} controller={controller}>
-          <div className={styles.grid}>
+          <div ref={snapGrid} className={styles.grid}>
             {ROWS.map((row, r) => (
               <div key={r} className={styles.row}>
                 {row.map((status, c) => (
                   <span
                     key={status}
                     className={styles.slot}
+                    data-slot=""
                     data-state={slotState(r * row.length + c, count, out)}
                     data-instant={instant}
+                    onAnimationStart={markNod}
+                    onAnimationEnd={markNod}
                   >
                     <StatusBadge status={status} />
                   </span>
