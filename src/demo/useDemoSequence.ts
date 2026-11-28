@@ -10,7 +10,8 @@ import { TIME_SCALE } from "../components/StatusBadge/timing";
  * The scripted demo loop for recording (demo page only):
  * 1. empty grid  2. nod in one at a time, each icon firing as its badge lands
  * 4. hold-1 after the last badge's animation  5. replay all at once
- * 6. hold-2 after the longest replay  7. fade all out  8. hold-3, loop to 2.
+ * 6. hold-2 after the longest replay  7. nod out one at a time, in reading
+ * order  8. hold-3, loop to 2.
  * Timings come from the --demo-* tokens on `root` and the icons' own
  * durations, all scaled by ?slow=1.
  */
@@ -29,6 +30,8 @@ export function useDemoSequence({
   // How many badges (in reading order) are visible, and whether changes
   // should skip the fade (used to empty the grid instantly on a restart).
   const [count, setCount] = useState(enabled ? 0 : order.length);
+  // How many badges (in reading order) have started leaving
+  const [out, setOut] = useState(0);
   const [instant, setInstant] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [hidden, setHidden] = useState(() => document.visibilityState === "hidden");
@@ -75,6 +78,7 @@ export function useDemoSequence({
         // Reduced motion: the whole grid, static. Hover does nothing there.
         setInstant(true);
         setCount(order.length);
+        setOut(0);
         return;
       }
 
@@ -82,6 +86,7 @@ export function useDemoSequence({
       hover(false);
       setInstant(true);
       setCount(0);
+      setOut(0);
       await nextFrame();
       await nextFrame();
       if (cancelled) return;
@@ -90,7 +95,7 @@ export function useDemoSequence({
       const last = order[order.length - 1];
       const lastEnter = icon(last).enter * TIME_SCALE;
       // Each icon starts as its badge lands, partway into the nod
-      const land = token("--dur-demo-nod") * (parseFloat(
+      const land = token("--dur-demo-nod-in") * (parseFloat(
         root.current ? getComputedStyle(root.current).getPropertyValue("--demo-nod-land") : "",
       ) || 0.45);
       const longestReplay = Math.max(...order.map((s) => icon(s).replay)) * TIME_SCALE;
@@ -122,9 +127,17 @@ export function useDemoSequence({
         if (cancelled) return;
         hover(false);
 
-        // 7-8. Fade all out together, hold empty, loop.
+        // 7. Nod out one at a time, in the same reading order
+        for (let i = 0; i < order.length; i++) {
+          setOut(i + 1);
+          if (i < order.length - 1) await sleep(token("--demo-out-stagger"));
+          if (cancelled) return;
+        }
+        // 8. After the last one has gone, hold the empty grid, then loop
+        await sleep(token("--dur-demo-nod-out") + token("--demo-hold-3"));
+        if (cancelled) return;
         setCount(0);
-        await sleep(token("--demo-exit-fade") + token("--demo-hold-3"));
+        setOut(0);
       }
     }
 
@@ -136,5 +149,5 @@ export function useDemoSequence({
     };
   }, [enabled, hidden, runKey, order, root, controller]);
 
-  return { count, instant };
+  return { count, out, instant };
 }

@@ -16,6 +16,12 @@ const ROWS: FlightStatus[][] = [
 ];
 const ORDER = ROWS.flat();
 
+/** A slot is hidden before its entrance, in once it has entered, out once it has left. */
+function slotState(index: number, count: number, out: number) {
+  if (index < out) return "out";
+  return index < count ? "in" : "hidden";
+}
+
 function useSystemReducedMotion() {
   const [reduced, setReduced] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -37,7 +43,7 @@ export default function App() {
   // Scripted loop for recording (demo only). R restarts it.
   const page = useRef<HTMLDivElement>(null);
   const controller = useRef<StatusBadgeGroupController>(null);
-  const { count, instant } = useDemoSequence({
+  const { count, out, instant } = useDemoSequence({
     order: ORDER,
     root: page,
     controller,
@@ -62,7 +68,7 @@ export default function App() {
                   <span
                     key={status}
                     className={styles.slot}
-                    data-visible={r * row.length + c < count}
+                    data-state={slotState(r * row.length + c, count, out)}
                     data-instant={instant}
                   >
                     <StatusBadge status={status} />

@@ -3,11 +3,13 @@
 
   /* Scripted demo loop (all scaled by ?slow=1 via --time-scale) */
   --demo-pop-stagger: 220ms; /* between badges popping in */
-  --dur-demo-nod: 380ms; /* each badge's nod entrance */
+  --dur-demo-nod-in: 420ms; /* each badge's nod entrance */
+  --dur-demo-nod-out: 280ms; /* each badge's nod exit */
+  --demo-out-stagger: 120ms; /* between badges leaving, in reading order */
+  --ease-nod-out: cubic-bezier(0.55, 0, 1, 0.45); /* ease-in: accelerates away */
   --demo-nod-land: 0.45; /* where in the nod the badge lands and its icon starts */
   --demo-hold-1: 600ms; /* after the last pop-in animation */
   --demo-hold-2: 900ms; /* after the longest global replay */
-  --demo-exit-fade: 160ms; /* all six fade 1 -> 0 */
   --demo-hold-3: 400ms; /* empty grid before looping */
   min-height: 100vh;
   background: #f4f5f7;
@@ -35,44 +37,43 @@
   gap: var(--demo-gap); /* column-gap */
 }
 
-/* Each badge's reserved slot. It never moves or clips, so nothing shifts.
-   Entering, the slot shows at once and the badge root inside it nods in
-   (transform + opacity). Leaving, the slot fades out with no movement. */
+/* Each badge's reserved slot. The slot never moves, fades or clips, so
+   nothing shifts; only the badge root inside it animates (transform and
+   opacity). It stays mounted the whole time. */
 .slot {
   display: inline-flex;
+}
+
+.slot[data-state="hidden"] > * {
   opacity: 0;
-  transition: opacity calc(var(--demo-exit-fade) * var(--time-scale, 1)) var(--ease-fade);
 }
 
-.slot[data-visible="true"] {
-  opacity: 1;
-  transition: none;
+.slot[data-state="in"] > * {
+  animation: badgeNodIn calc(var(--dur-demo-nod-in) * var(--time-scale, 1)) var(--ease-out-expo)
+    both;
 }
 
-.slot[data-visible="true"] > * {
-  animation: badge-nod calc(var(--dur-demo-nod) * var(--time-scale, 1)) var(--ease-out-expo) both;
-}
-
-.slot[data-instant="true"] {
-  transition: none;
+.slot[data-state="out"] > * {
+  animation: badgeNodOut calc(var(--dur-demo-nod-out) * var(--time-scale, 1))
+    var(--ease-nod-out) both;
 }
 
 .slot[data-instant="true"] > * {
   animation: none;
 }
 
-/* Rise 4px, overshoot 1.5px, settle. No scale. */
-@keyframes badge-nod {
+/* Rise 8px, overshoot 3px, settle. No scale. */
+@keyframes badgeNodIn {
   0% {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
   45% {
     opacity: 1;
-    transform: translateY(-1.5px);
+    transform: translateY(-3px);
   }
   75% {
-    transform: translateY(0.5px);
+    transform: translateY(1px);
   }
   100% {
     opacity: 1;
@@ -80,21 +81,50 @@
   }
 }
 
-/* Reduced motion: a plain fade, no translate */
-@keyframes badge-nod-reduced {
+/* A small lift, then drop away 6px while fading. */
+@keyframes badgeNodOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Reduced motion: plain fades, no translate */
+@keyframes badgeFadeIn {
   from {
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slot[data-visible="true"] > * {
-    animation-name: badge-nod-reduced;
+@keyframes badgeFadeOut {
+  to {
+    opacity: 0;
   }
 }
 
-.page[data-reduced="true"] .slot[data-visible="true"] > * {
-  animation-name: badge-nod-reduced;
+@media (prefers-reduced-motion: reduce) {
+  .slot[data-state="in"] > * {
+    animation-name: badgeFadeIn;
+  }
+  .slot[data-state="out"] > * {
+    animation-name: badgeFadeOut;
+  }
+}
+
+.page[data-reduced="true"] .slot[data-state="in"] > * {
+  animation-name: badgeFadeIn;
+}
+
+.page[data-reduced="true"] .slot[data-state="out"] > * {
+  animation-name: badgeFadeOut;
 }
 
 .tools {
