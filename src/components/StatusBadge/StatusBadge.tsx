@@ -3,6 +3,7 @@ import type { AnimationEvent, CSSProperties, TransitionEvent } from "react";
 import type { FlightStatus, StatusBadgeProps } from "./config";
 import { getStatusConfig } from "./config";
 import { ICONS, PLAY_DURATION } from "./icons";
+import { useStatusBadgeGroup } from "./StatusBadgeGroup";
 import type { Play } from "./icons";
 import styles from "./StatusBadge.module.css";
 import "./tokens.css";
@@ -76,6 +77,23 @@ export function StatusBadge({
     setPlay((p) => ({ n: p.n + 1, mode: "replay" }));
   };
 
+  // Group mode (opt-in via StatusBadgeGroup): entering any badge replays all
+  // of them at once. A badge still mid-animation restarts cleanly from its
+  // hidden / start pose (an "enter" play with no stagger) instead of being
+  // skipped or jumping into an erase.
+  const group = useStatusBadgeGroup();
+  useEffect(() => {
+    if (!group) return;
+    return group.subscribe(() => {
+      if (prefersReducedMotion(ref.current)) return;
+      const busy = performance.now() < busyUntil.current;
+      setStaggered(false);
+      setPlay((p) => ({ n: p.n + 1, mode: busy ? "enter" : "replay" }));
+    });
+  }, [group]);
+
+  const onEnter = () => (group ? group.replayAll() : replay());
+
   // Width morph. width: auto can't transition, so measure: start from the
   // previous width, find the new natural width, then animate between pixels.
   const lastWidth = useRef(0);
@@ -144,7 +162,7 @@ export function StatusBadge({
       aria-label={ariaLabel}
       className={[styles.badge, STATUS_CLASS[shown], className].filter(Boolean).join(" ")}
       style={{ "--stagger": `${stagger}ms`, "--time-scale": TIME_SCALE } as CSSProperties}
-      onMouseEnter={replay}
+      onMouseEnter={onEnter}
       onTransitionEnd={onTransitionEnd}
     >
       <span className={styles.iconCircle}>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StatusBadge } from "./components/StatusBadge/StatusBadge";
+import { StatusBadgeGroup } from "./components/StatusBadge/StatusBadgeGroup";
 import { STATUS_CONFIG } from "./components/StatusBadge/config";
 import type { FlightStatus } from "./components/StatusBadge/config";
 import styles from "./App.module.css";
@@ -18,15 +19,18 @@ export default function App() {
     <div className={styles.page} data-reduced={reduced ? "true" : undefined}>
       {/* Recording surface: the two rows alone, centered in the first screen. */}
       <section className={styles.stage}>
-        <div className={styles.grid}>
-          {ROWS.map((row, r) => (
-            <div key={r} className={styles.row}>
-              {row.map((status, c) => (
-                <StatusBadge key={status} status={status} staggerIndex={r * row.length + c} />
-              ))}
-            </div>
-          ))}
-        </div>
+        {/* Group hover: entering any badge replays all six at once. */}
+        <StatusBadgeGroup>
+          <div className={styles.grid}>
+            {ROWS.map((row, r) => (
+              <div key={r} className={styles.row}>
+                {row.map((status, c) => (
+                  <StatusBadge key={status} status={status} staggerIndex={r * row.length + c} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </StatusBadgeGroup>
       </section>
 
       {/* Below the crop: morph playground and reduced-motion toggle. */}
