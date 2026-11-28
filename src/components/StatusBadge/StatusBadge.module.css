@@ -130,11 +130,16 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* The dash lives only inside the draw: these animations fill backwards (so
+   the stroke is hidden through any delay) but not forwards, so once a draw
+   ends the path has no dasharray at all and rests as a plain solid stroke. */
 @keyframes draw {
   from {
+    stroke-dasharray: 1 2;
     stroke-dashoffset: 1.01;
   }
   to {
+    stroke-dasharray: 1 2;
     stroke-dashoffset: 0;
   }
 }
@@ -147,31 +152,28 @@
    Both legs have round caps on the corner point, so the caps overlap and the
    joint has no seam. */
 .checkDown {
-  stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-check-down) * var(--time-scale, 1)) var(--ease-move)
-    calc((var(--stagger, 0ms) + var(--dur-check-delay)) * var(--time-scale, 1)) both;
+    calc((var(--stagger, 0ms) + var(--dur-check-delay)) * var(--time-scale, 1)) backwards;
 }
 
 .checkUp {
-  stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-check-up) * var(--time-scale, 1)) var(--ease-out-expo)
     calc(
       (var(--stagger, 0ms) + var(--dur-check-delay) + var(--dur-check-down)) *
         var(--time-scale, 1)
     )
-    both;
+    backwards;
 }
 
 /* Canceled: the X draws stroke A (top-left to bottom-right), then after a
    40ms gap stroke B (top-right to bottom-left), 200ms each: 440ms total. */
 .xDraw {
-  stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-x-stroke) * var(--time-scale, 1)) var(--ease-move)
     calc(
       (var(--stagger, 0ms) + var(--i) * (var(--dur-x-stroke) + var(--dur-x-gap))) *
         var(--time-scale, 1)
     )
-    both;
+    backwards;
 }
 
 /* Boarding: the seatback pivots at the seat (9.5, 15). Load brings it from
@@ -280,16 +282,16 @@
    empty 120ms, redraw 520ms. Load: the same 520ms draw after 80ms. Both
    paths start and end together, so they meet at the nose at the same moment. */
 .planeDraw {
-  stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-plane-draw) * var(--time-scale, 1)) var(--ease-plane-draw)
-    calc((var(--stagger, 0ms) + var(--dur-draw-delay)) * var(--time-scale, 1)) both;
+    calc((var(--stagger, 0ms) + var(--dur-draw-delay)) * var(--time-scale, 1)) backwards;
 }
 
-/* Starts when the erase finishes; both paths wait out the hold. */
+/* Starts when the erase finishes; both paths wait out the hold (hidden by
+   the backwards fill). The erase keeps its end state (fill both) only until
+   this class replaces it. */
 .planeRedraw {
-  stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-plane-draw) * var(--time-scale, 1)) var(--ease-plane-draw)
-    calc(var(--dur-plane-hold) * var(--time-scale, 1)) both;
+    calc(var(--dur-plane-hold) * var(--time-scale, 1)) backwards;
 }
 
 .planeErase {
