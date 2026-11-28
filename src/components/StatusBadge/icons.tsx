@@ -40,15 +40,24 @@ function useTwoStep(play: Play) {
   return { inFirstStep, finishFirstStep: () => setFirstStepDoneFor(play.n) };
 }
 
-// On time: the check draws itself.
+// On time: the check draws itself as two legs sharing the corner (10.5, 15.5):
+// the short downstroke, then the long upstroke. On hover both hide at once
+// and redraw in the same order.
 export function Check({ play }: IconProps) {
+  const still = play.mode === "still";
   return (
     <Svg>
       <path
-        key={play.n}
-        className={play.mode === "still" ? undefined : styles.checkDraw}
+        key={`down-${play.n}`}
+        className={still ? undefined : styles.checkDown}
         pathLength={1}
-        d="M7.5 12.5 L10.5 15.5 L16.5 9"
+        d="M7.5 12.5 L10.5 15.5"
+      />
+      <path
+        key={`up-${play.n}`}
+        className={still ? undefined : styles.checkUp}
+        pathLength={1}
+        d="M10.5 15.5 L16.5 9"
       />
     </Svg>
   );
@@ -205,7 +214,7 @@ export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
 
 /** How long one play runs, in ms, before any load stagger. */
 export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> = {
-  check: { enter: 780, replay: 780 },
+  check: { enter: 740, replay: 740 }, // 360 delay + 180 down + 200 up
   seat: { enter: 240, replay: 580 },
   clock: { enter: 1140, replay: 1140 },
   // enter: 80 delay + 520 draw. replay: 420 erase, 120 hold, 520 draw.

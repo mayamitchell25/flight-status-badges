@@ -141,11 +141,25 @@
 
 /* Icon timings are multiplied by --time-scale (1, or 4 with ?slow=1). */
 
-/* On time: check draws itself, 420ms after 360ms. */
-.checkDraw {
+/* On time: the check draws as two legs that share the corner point. After
+   --dur-check-delay, the short downstroke draws (180ms, move ease), then the
+   long upstroke flicks up from the corner (200ms, expo-out): 380ms total.
+   Both legs have round caps on the corner point, so the caps overlap and the
+   joint has no seam. */
+.checkDown {
   stroke-dasharray: 1 2;
-  animation: draw calc(var(--dur-check) * var(--time-scale, 1)) var(--ease-out-expo)
+  animation: draw calc(var(--dur-check-down) * var(--time-scale, 1)) var(--ease-move)
     calc((var(--stagger, 0ms) + var(--dur-check-delay)) * var(--time-scale, 1)) both;
+}
+
+.checkUp {
+  stroke-dasharray: 1 2;
+  animation: draw calc(var(--dur-check-up) * var(--time-scale, 1)) var(--ease-out-expo)
+    calc(
+      (var(--stagger, 0ms) + var(--dur-check-delay) + var(--dur-check-down)) *
+        var(--time-scale, 1)
+    )
+    both;
 }
 
 /* Canceled: the X draws stroke A (top-left to bottom-right), then after a

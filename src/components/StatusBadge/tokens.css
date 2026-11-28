@@ -19,7 +19,8 @@
   --dur-fade: 140ms;
   --dur-move: 240ms;
   --dur-draw: 280ms;
-  --dur-check: 420ms;
+  --dur-check-down: 180ms; /* check: short leg, move ease */
+  --dur-check-up: 200ms; /* check: long leg, expo-out flick */
   --dur-check-delay: 360ms;
   --dur-x-stroke: 200ms; /* Canceled: each stroke of the X */
   --dur-x-gap: 40ms; /* Canceled: pause between stroke A and B */
