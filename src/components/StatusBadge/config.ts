@@ -3,7 +3,8 @@ export type FlightStatus =
   | "boarding"
   | "delayed"
   | "departed"
-  | "arrived";
+  | "arrived"
+  | "canceled";
 
 export type StatusBadgeProps = {
   status: FlightStatus;
@@ -38,7 +39,7 @@ export const STATUS_CONFIG = [
   {
     status: "departed",
     label: "Departed",
-    colors: { icon: "#3d4ed0", track: "#e8eaf9", text: "#6572c8" },
+    colors: { icon: "#6a3fd4", track: "#efe9fb", text: "#8060d0" },
     icon: "plane-outline-up",
     animation: "tail-to-nose-draw",
   },
@@ -48,6 +49,13 @@ export const STATUS_CONFIG = [
     colors: { icon: "#0e8f82", track: "#e6f3f2", text: "#3aa89c" },
     icon: "plane-outline-down",
     animation: "tail-to-nose-draw",
+  },
+  {
+    status: "canceled",
+    label: "Canceled",
+    colors: { icon: "#d43d3a", track: "#fbe9e8", text: "#cf5a55" },
+    icon: "x",
+    animation: "x-draw",
   },
 ] as const;
 

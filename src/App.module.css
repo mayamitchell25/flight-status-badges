@@ -11,6 +11,13 @@
   min-height: 100vh;
 }
 
+.grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--badge-cluster-gap); /* same gap between rows as between badges */
+}
+
 .row {
   display: flex;
   align-items: center;

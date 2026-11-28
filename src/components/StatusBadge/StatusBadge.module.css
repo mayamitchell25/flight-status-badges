@@ -50,6 +50,11 @@
   --track: var(--departed-track);
   --text: var(--departed-text);
 }
+.canceled {
+  --icon: var(--canceled-icon);
+  --track: var(--canceled-track);
+  --text: var(--canceled-text);
+}
 .arrived {
   --icon: var(--arrived-icon);
   --track: var(--arrived-track);
@@ -141,6 +146,18 @@
   stroke-dasharray: 1 2;
   animation: draw calc(var(--dur-check) * var(--time-scale, 1)) var(--ease-out-expo)
     calc((var(--stagger, 0ms) + var(--dur-check-delay)) * var(--time-scale, 1)) both;
+}
+
+/* Canceled: the X draws stroke A (top-left to bottom-right), then after a
+   40ms gap stroke B (top-right to bottom-left), 200ms each: 440ms total. */
+.xDraw {
+  stroke-dasharray: 1 2;
+  animation: draw calc(var(--dur-x-stroke) * var(--time-scale, 1)) var(--ease-move)
+    calc(
+      (var(--stagger, 0ms) + var(--i) * (var(--dur-x-stroke) + var(--dur-x-gap))) *
+        var(--time-scale, 1)
+    )
+    both;
 }
 
 /* Boarding: the seatback pivots at the seat (9.5, 15). Load brings it from

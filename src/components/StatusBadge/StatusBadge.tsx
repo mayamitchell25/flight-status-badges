@@ -13,6 +13,7 @@ const STATUS_CLASS: Record<FlightStatus, string> = {
   delayed: styles.delayed,
   departed: styles.departed,
   arrived: styles.arrived,
+  canceled: styles.canceled,
 };
 
 const STAGGER_MS = 80;

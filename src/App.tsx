@@ -4,17 +4,27 @@ import { STATUS_CONFIG } from "./components/StatusBadge/config";
 import type { FlightStatus } from "./components/StatusBadge/config";
 import styles from "./App.module.css";
 
+// Two rows of three. The load stagger runs in reading order.
+const ROWS: FlightStatus[][] = [
+  ["on-time", "delayed", "canceled"],
+  ["boarding", "departed", "arrived"],
+];
+
 export default function App() {
   const [reduced, setReduced] = useState(false);
   const [morphStatus, setMorphStatus] = useState<FlightStatus>("on-time");
 
   return (
     <div className={styles.page} data-reduced={reduced ? "true" : undefined}>
-      {/* Recording surface: the row alone, centered in the first screen. */}
+      {/* Recording surface: the two rows alone, centered in the first screen. */}
       <section className={styles.stage}>
-        <div className={styles.row}>
-          {STATUS_CONFIG.map((c, i) => (
-            <StatusBadge key={c.status} status={c.status} staggerIndex={i} />
+        <div className={styles.grid}>
+          {ROWS.map((row, r) => (
+            <div key={r} className={styles.row}>
+              {row.map((status, c) => (
+                <StatusBadge key={status} status={status} staggerIndex={r * row.length + c} />
+              ))}
+            </div>
           ))}
         </div>
       </section>

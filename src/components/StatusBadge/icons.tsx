@@ -173,12 +173,34 @@ export const PlaneDown = ({ play }: IconProps) => (
   <Plane d={PLANE_DOWN} play={play} offset="translate(0.4 -0.5)" />
 );
 
+// Canceled: an X as two separate strokes. A (top-left to bottom-right)
+// draws first, then B (top-right to bottom-left). On hover both hide at once
+// and redraw in the same order.
+const X_STROKES = ["M8 8 L16 16", "M16 8 L8 16"];
+
+export function XMark({ play }: IconProps) {
+  return (
+    <Svg>
+      {X_STROKES.map((d, i) => (
+        <path
+          key={`${i}-${play.n}`}
+          className={play.mode === "still" ? undefined : styles.xDraw}
+          style={{ "--i": i } as CSSProperties}
+          pathLength={1}
+          d={d}
+        />
+      ))}
+    </Svg>
+  );
+}
+
 export const ICONS: Record<IconKey, (props: IconProps) => ReactNode> = {
   check: Check,
   seat: Seat,
   clock: Clock,
   "plane-outline-up": PlaneUp,
   "plane-outline-down": PlaneDown,
+  x: XMark,
 };
 
 /** How long one play runs, in ms, before any load stagger. */
@@ -189,4 +211,5 @@ export const PLAY_DURATION: Record<IconKey, { enter: number; replay: number }> =
   // enter: 80 delay + 520 draw. replay: 420 erase, 120 hold, 520 draw.
   "plane-outline-up": { enter: 600, replay: 1060 },
   "plane-outline-down": { enter: 600, replay: 1060 },
+  x: { enter: 440, replay: 440 },
 };

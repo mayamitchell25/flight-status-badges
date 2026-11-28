@@ -21,6 +21,8 @@
   --dur-draw: 280ms;
   --dur-check: 420ms;
   --dur-check-delay: 360ms;
+  --dur-x-stroke: 200ms; /* Canceled: each stroke of the X */
+  --dur-x-gap: 40ms; /* Canceled: pause between stroke A and B */
   --dur-seat-hold: 180ms; /* seat holds at full recline on hover */
   --dur-draw-delay: 80ms;
   --dur-clock: 700ms;
@@ -47,11 +49,15 @@
   --delayed-track: #f7f0dc;
   --delayed-text: #c08a22;
 
-  --departed-icon: #3d4ed0;
-  --departed-track: #e8eaf9;
-  --departed-text: #6572c8;
+  --departed-icon: #6a3fd4;
+  --departed-track: #efe9fb;
+  --departed-text: #8060d0;
 
   --arrived-icon: #0e8f82;
   --arrived-track: #e6f3f2;
   --arrived-text: #3aa89c;
+
+  --canceled-icon: #d43d3a;
+  --canceled-track: #fbe9e8;
+  --canceled-text: #cf5a55;
 }
