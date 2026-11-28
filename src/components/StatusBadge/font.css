@@ -1,0 +1,10 @@
+/* Geist Sans, medium (500), from the geist npm package. The package's
+   exports only cover its Next.js loader, so the woff2 is referenced by path;
+   Vite copies it into the build. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2") format("woff2");
+}

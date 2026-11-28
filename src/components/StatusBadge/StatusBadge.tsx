@@ -7,6 +7,7 @@ import { useStatusBadgeGroup } from "./StatusBadgeGroup";
 import { TIME_SCALE } from "./timing";
 import type { Play } from "./icons";
 import styles from "./StatusBadge.module.css";
+import "./font.css";
 import "./tokens.css";
 
 const STATUS_CLASS: Record<FlightStatus, string> = {
