@@ -2,8 +2,8 @@
   --demo-gap: 12px; /* demo grid: one gap for rows and columns */
 
   /* Scripted demo loop (all scaled by ?slow=1 via --time-scale) */
-  --demo-pop-stagger: 220ms; /* between badges popping in */
-  --dur-demo-nod-in: 520ms; /* each badge's nod entrance */
+  --demo-pop-stagger: 180ms; /* between badges popping in */
+  --dur-demo-nod-in: 440ms; /* each badge's nod entrance */
   --dur-demo-nod-out: 280ms; /* each badge's nod exit */
   --demo-out-stagger: 120ms; /* between badges leaving, in reading order */
   --ease-nod-out: cubic-bezier(0.55, 0, 1, 0.45); /* ease-in: accelerates away */
