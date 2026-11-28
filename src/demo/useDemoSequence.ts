@@ -87,13 +87,16 @@ export function useDemoSequence({
       setInstant(true);
       setCount(0);
       setOut(0);
+      // Icons at their drawn rest pose, so each pop-in replay starts visible
+      controller.current?.resetAll();
       await nextFrame();
       await nextFrame();
       if (cancelled) return;
       setInstant(false);
 
       const last = order[order.length - 1];
-      const lastEnter = icon(last).enter * TIME_SCALE;
+      // Each pop-in plays the hover replay, so time the hold by its length
+      const lastReplay = icon(last).replay * TIME_SCALE;
       // Each icon starts as its badge lands, partway into the nod
       const land = token("--dur-demo-nod-in") * (parseFloat(
         root.current ? getComputedStyle(root.current).getPropertyValue("--demo-nod-land") : "",
@@ -111,7 +114,7 @@ export function useDemoSequence({
         }
 
         // 4. Hold after the last badge's own animation finishes.
-        await sleep(land + lastEnter);
+        await sleep(land + lastReplay);
         if (cancelled) return;
         hover(true);
         await sleep(token("--demo-hold-1"));
@@ -138,6 +141,8 @@ export function useDemoSequence({
         if (cancelled) return;
         setCount(0);
         setOut(0);
+        // Unseen while the grid is empty: every icon back at rest
+        controller.current?.resetAll();
       }
     }
 

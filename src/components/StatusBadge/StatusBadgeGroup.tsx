@@ -5,7 +5,8 @@ import type { FlightStatus } from "./config";
 /** What a group asks its badges to do. */
 export type GroupCommand =
   | { type: "replay-all" } // every badge replays now (hover or script)
-  | { type: "play-one"; status: FlightStatus }; // one badge plays its entrance
+  | { type: "play-one"; status: FlightStatus } // one badge plays its hover replay
+  | { type: "reset" }; // every badge returns to its drawn rest pose, no motion
 
 type Listener = (command: GroupCommand) => void;
 
@@ -20,8 +21,10 @@ type GroupValue = {
 
 /** Imperative handle for scripting a group (e.g. a recorded demo). */
 export type StatusBadgeGroupController = {
-  /** Play one badge's entrance signature now. */
+  /** Play one badge's signature now, exactly as a hover replay. */
   playOne: (status: FlightStatus) => void;
+  /** Put every badge's icon at its drawn rest pose, with no motion. */
+  resetAll: () => void;
   /** Replay every badge's signature at the same moment. */
   playAll: () => void;
   /** Allow or block pointer-triggered group replays. */
@@ -56,6 +59,7 @@ export function StatusBadgeGroup({
     () => ({
       playOne: (status) => send({ type: "play-one", status }),
       playAll: () => send({ type: "replay-all" }),
+      resetAll: () => send({ type: "reset" }),
       setHoverEnabled: (enabled) => {
         hoverEnabled.current = enabled;
       },

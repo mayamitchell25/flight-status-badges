@@ -83,15 +83,22 @@ export function StatusBadge({
   // Group mode (opt-in via StatusBadgeGroup). "replay-all": every badge
   // replays at once; a badge still mid-animation restarts cleanly from its
   // hidden / start pose (an "enter" play with no stagger) instead of being
-  // skipped or jumping into an erase. "play-one": this badge plays its
-  // entrance from the start.
+  // skipped or jumping into an erase. "play-one": this badge replays exactly
+  // as on hover. "reset": back to the drawn rest pose with no motion.
   useEffect(() => {
     if (!group) return;
     return group.subscribe((command) => {
       if (prefersReducedMotion(ref.current)) return;
       if (command.type === "play-one" && command.status !== status) return;
+      if (command.type === "reset") {
+        setStaggered(false);
+        setPlay((p) => ({ n: p.n + 1, mode: "still" }));
+        return;
+      }
+      // play-one is always a hover-style replay. Only replay-all falls back
+      // to "enter" (a clean restart) for a badge that is mid-animation.
       const busy = performance.now() < busyUntil.current;
-      const mode = command.type === "play-one" || busy ? "enter" : "replay";
+      const mode = command.type === "replay-all" && busy ? "enter" : "replay";
       setStaggered(false);
       setPlay((p) => ({ n: p.n + 1, mode }));
     });
